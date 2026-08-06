@@ -119,7 +119,29 @@
     return lines;
   }
 
-  const COLS = () => (window.innerWidth < 700 ? 46 : 66);
+  // Measure the real character width rather than guessing: a wrap width that
+  // overshoots makes the browser re-wrap, which breaks the hanging indents.
+  let colsCache = null;
+  function COLS() {
+    if (colsCache) return colsCache;
+    const probe = document.createElement("span");
+    probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre";
+    probe.textContent = "0".repeat(50);
+    out.appendChild(probe);
+    const charWidth = probe.getBoundingClientRect().width / 50;
+    probe.remove();
+    const avail = out.getBoundingClientRect().width;
+    colsCache = charWidth > 0 ? Math.max(24, Math.floor(avail / charWidth) - 1) : 60;
+    return colsCache;
+  }
+
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      colsCache = null;
+    }, 150);
+  });
 
   // ---- the status line ------------------------------------------------------
   //
@@ -175,12 +197,35 @@
     help() {
       line("Available commands", "term-dim");
       blank();
-      line("  about           what the lab does");
-      line("  updates         list recent posts  (" + data.counts.updates + ")");
-      line("  open <n>        read update number n");
-      line("  publications    peer-reviewed work");
-      line("  people          researchers and visitors  (" + data.counts.people + ")");
-      line("  clear           clear the screen");
+      const rows = [
+        ["about", "what the lab does", null],
+        ["updates", "list recent posts", data.counts.updates],
+        ["open <n>", "read update number n", null],
+        ["publications", "peer-reviewed work", null],
+        ["people", "researchers and visitors", data.counts.people],
+        ["clear", "clear the screen", null],
+      ];
+      const width = Math.max(...rows.map((r) => r[0].length)) + 4;
+      const longest = Math.max(...rows.map((r) => r[1].length));
+      // Two columns only if they genuinely fit; otherwise the browser re-wraps
+      // and the alignment the padding buys is lost anyway.
+      const twoColumn = COLS() >= width + longest + 8;
+
+      rows.forEach(([name, desc, count]) => {
+        const tail = count != null ? "  (" + count + ")" : "";
+        if (twoColumn) {
+          const parts = [
+            ["  ", null],
+            [name.padEnd(width), "term-cmd"],
+            [desc, "term-dim"],
+          ];
+          if (tail) parts.push([tail, "term-faint"]);
+          richLine(parts);
+        } else {
+          richLine([["  ", null], [name, "term-cmd"]]);
+          richLine([["      ", null], [desc, "term-dim"], [tail, "term-faint"]]);
+        }
+      });
       blank();
       line("Tab completes, ↑/↓ recalls history.", "term-dim");
     },
@@ -197,12 +242,26 @@
         line("No updates yet.", "term-dim");
         return;
       }
+      const cols = COLS();
       data.news.forEach((n, i) => {
-        richLine([
-          ["  [" + (i + 1) + "]  ", "term-dim"],
-          [n.date + "  ", "term-dim"],
-          [n.title, "term-strong"],
-        ]);
+        const tag = "  [" + (i + 1) + "]  ";
+
+        // On a narrow screen the date and title will not share a line, so the
+        // title moves under it rather than being re-wrapped by the browser.
+        if (cols < 58) {
+          richLine([[tag, "term-dim"], [n.date, "term-dim"]]);
+          wrap(n.title, cols - 6).forEach((l) =>
+            richLine([["      ", null], [l, "term-strong"]]),
+          );
+          return;
+        }
+
+        const prefix = tag + n.date + "  ";
+        const titleLines = wrap(n.title, cols - prefix.length);
+        richLine([[prefix, "term-dim"], [titleLines[0], "term-strong"]]);
+        titleLines.slice(1).forEach((l) =>
+          richLine([[" ".repeat(prefix.length), null], [l, "term-strong"]]),
+        );
       });
       blank();
       line("open <n> to read one.", "term-dim");
@@ -218,36 +277,108 @@
       line(item.title, "term-strong");
       line(item.date, "term-dim");
       blank();
-      const lines = wrap(item.body, COLS());
-      const shown = lines.slice(0, 14);
-      shown.forEach((l) => line(l));
-      if (lines.length > shown.length) line("…", "term-dim");
-      blank();
-      linkLine("read the full post →", item.url);
+
+      // The post is rendered by Jekyll, images and all, so it is shown whole
+      // rather than truncated with a link off to the old page.
+      const post = document.createElement("div");
+      post.className = "term-post";
+      post.innerHTML = item.html;
+      out.appendChild(post);
     },
 
     publications() {
-      line("Opening publications…", "term-dim");
-      window.location.href = data.urls.publications;
+      if (!data.publicationsHtml) {
+        line("No publications listed yet.", "term-dim");
+        return;
+      }
+      const box = document.createElement("div");
+      box.className = "term-pubs";
+      box.innerHTML = data.publicationsHtml;
+      out.appendChild(box);
     },
 
     people() {
-      line("Opening people…", "term-dim");
-      window.location.href = data.urls.people;
+      if (!data.people || !data.people.length) {
+        line("No one listed yet.", "term-dim");
+        return;
+      }
+      data.people.forEach((group, gi) => {
+        if (gi) blank();
+        line(group.role, "term-dim");
+        group.members.forEach((m) => {
+          if (!m.name) return;
+          richLine([["  ", null], [m.name, "term-strong"]]);
+          if (m.description) {
+            wrap(m.description, COLS() - 4).forEach((l) => line("    " + l));
+          }
+        });
+      });
     },
 
     clear() {
       out.textContent = "";
+      // A bare screen hides every command, so reset to the boot state instead.
+      COMMANDS.help();
+      blank();
     },
   };
 
   const NAMES = Object.keys(COMMANDS);
+
+  // ---- easter egg -----------------------------------------------------------
+  // Asking the field to define itself does not go well.
+
+  const DH_QUESTION = /^\s*(what\s+is\s+)?(dh|digital\s+humanities)\s*\??\s*$/i;
+
+  const GARBAGE = "▓▒░█▄▀╳╱╲┼╬§¤×÷¬±∎⌁⍰";
+  function noise(n) {
+    let s = "";
+    for (let i = 0; i < n; i++) s += GARBAGE[Math.floor(Math.random() * GARBAGE.length)];
+    return s;
+  }
+
+  function crash() {
+    const script = [
+      [0, () => line("parsing “digital humanities”…", "term-dim")],
+      [260, () => line("W: 47 competing definitions detected", "term-err")],
+      [420, () => line("W: definitions mutually incompatible", "term-err")],
+      [560, () => line("E: ontology not found", "term-err")],
+      [680, () => line("E: cannot reconcile method with critique", "term-err")],
+      [820, () => line(noise(46), "term-err")],
+      [900, () => line(noise(52), "term-err")],
+      [980, () => line("PANIC: epistemology unavailable at 0x" + noise(4), "term-err")],
+      [1060, () => line(noise(38), "term-err")],
+      [1140, () => line("SEGMENTATION FAULT (core dumped)", "term-err")],
+    ];
+    script.forEach(([at, fn]) => setTimeout(() => { fn(); scrollDown(); }, at));
+
+    if (!reduceMotion) {
+      setTimeout(() => root.classList.add("is-glitching"), 800);
+      setTimeout(() => root.classList.remove("is-glitching"), 2100);
+    }
+
+    setTimeout(() => {
+      blank();
+      line("… recovered.", "term-dim");
+      blank();
+      line("Nobody knows. That is more or less the point.");
+      blank();
+      richLine([["try: ", "term-dim"], ["about", "term-cmd"]]);
+      blank();
+      scrollDown();
+    }, 2300);
+  }
 
   function run(raw) {
     const trimmed = raw.trim();
     if (!trimmed) return;
 
     echo(trimmed);
+
+    if (DH_QUESTION.test(trimmed)) {
+      crash();
+      return;
+    }
 
     const [name, ...rest] = trimmed.split(/\s+/);
     const fn = COMMANDS[name.toLowerCase()];
@@ -309,6 +440,24 @@
     }
   });
 
+  // Docked command bar. A command taking an argument is placed in the prompt
+  // rather than run, so the visitor can supply the number.
+  document.querySelectorAll(".term-bar-cmd").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cmd = btn.dataset.cmd;
+      if (!cmd) return;
+      if (cmd.indexOf("<") !== -1) {
+        input.value = cmd.split("<")[0];
+        input.focus();
+        return;
+      }
+      history.push(cmd);
+      histPos = -1;
+      run(cmd);
+      input.focus();
+    });
+  });
+
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const value = input.value;
@@ -332,7 +481,7 @@
   // Clicking anywhere in the terminal focuses the prompt, unless the visitor
   // is selecting text or following a link.
   root.addEventListener("mousedown", (e) => {
-    if (e.target.tagName === "A") return;
+    if (e.target.tagName === "A" || e.target.tagName === "BUTTON") return;
     if (window.getSelection().toString()) return;
     if (e.target !== input) {
       e.preventDefault();

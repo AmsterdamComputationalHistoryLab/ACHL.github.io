@@ -7,6 +7,7 @@
 {% endcomment %}
 
 {% assign news_items = site.news | sort: 'date' | reverse %}
+{% capture publications_html %}{% bibliography --template bib_terminal %}{% endcapture %}
 
 {% assign people_count = 0 %}
 {% assign profiles_page = site.pages | where: 'permalink', '/people/' | first %}
@@ -25,7 +26,12 @@
     <div class="terminal-inner">
       <p class="term-conn">Connected to <span class="term-host">achl.nl</span> — University of Amsterdam</p>
 
-      <h1 class="term-wordmark">Amsterdam<br />Computational<br />History Lab</h1>
+      <h1 class="term-wordmark">
+        <span class="term-initial">A</span>msterdam<br />
+        <span class="term-initial">C</span>omputational<br />
+        <span class="term-initial">H</span>istory<br />
+        <span class="term-initial">L</span>ab
+      </h1>
 
       <p class="term-tagline">
         We advance historical research through computational methods, expanding what questions historians can
@@ -34,25 +40,6 @@
 
       <!-- command output is printed here -->
       <div id="terminal-out" class="term-out" aria-live="polite"></div>
-
-      <form class="term-inputline" id="terminal-form" autocomplete="off">
-        <label class="term-user" for="terminal-input">visitor@achl:~$</label>
-        <input
-          class="term-input"
-          id="terminal-input"
-          type="text"
-          name="command"
-          autocomplete="off"
-          autocapitalize="off"
-          autocorrect="off"
-          spellcheck="false"
-          aria-label="Terminal command input. Type help for available commands."
-        >
-        <span class="term-cursor" id="terminal-cursor" aria-hidden="true"></span>
-      </form>
-
-      <!-- always-on status line; decorative, so hidden from assistive tech -->
-      <p class="term-status" id="terminal-status" aria-hidden="true"></p>
 
       <!-- Real content: shown when JS is unavailable, and read by the `about`
            command. Hidden by the script once the terminal takes over. -->
@@ -76,6 +63,44 @@
       </div>
     </div>
   </div>
+
+  {% comment %}
+    Prompt and command bar are docked below the scroll region, so output never
+    pushes them off screen — the same reason a real shell keeps its prompt at
+    the bottom, and the same reason nano keeps its key bar there.
+  {% endcomment %}
+  <div class="terminal-dock">
+    <div class="terminal-inner">
+      <form class="term-inputline" id="terminal-form" autocomplete="off">
+        <label class="term-user" for="terminal-input">visitor@achl:~$</label>
+        <input
+          class="term-input"
+          id="terminal-input"
+          type="text"
+          name="command"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          aria-label="Terminal command input. Type help for available commands."
+        >
+        <span class="term-cursor" id="terminal-cursor" aria-hidden="true"></span>
+      </form>
+
+      <div class="term-bar">
+        <nav class="term-bar-cmds" aria-label="Commands">
+          <button type="button" class="term-bar-cmd" data-cmd="about">about</button>
+          <button type="button" class="term-bar-cmd" data-cmd="updates">updates</button>
+          <button type="button" class="term-bar-cmd" data-cmd="publications">publications</button>
+          <button type="button" class="term-bar-cmd" data-cmd="people">people</button>
+          <button type="button" class="term-bar-cmd" data-cmd="help">help</button>
+          <button type="button" class="term-bar-cmd" data-cmd="clear">clear</button>
+        </nav>
+        <!-- decorative, so hidden from assistive tech -->
+        <p class="term-status" id="terminal-status" aria-hidden="true"></p>
+      </div>
+    </div>
+  </div>
 </main>
 
 <script type="application/json" id="terminal-data">
@@ -86,14 +111,36 @@
       "publications": {{ '/publications/' | relative_url | jsonify }},
       "people": {{ '/people/' | relative_url | jsonify }}
     },
+    "publicationsHtml": {{ publications_html | strip | jsonify }},
     "news": [
       {% for item in news_items %}
         {
           "title": {{ item.title | jsonify }},
           "date": {{ item.date | date: '%Y-%m-%d' | jsonify }},
           "url": {{ item.url | relative_url | jsonify }},
-          "body": {{ item.content | strip_html | normalize_whitespace | strip | jsonify }}
+          "html": {{ item.content | jsonify }}
         }{% unless forloop.last %},{% endunless %}
+      {% endfor %}
+    ],
+    "people": [
+      {% assign group_sep = '' %}
+      {% for role in role_groups %}
+        {% assign members = profiles_page[role] %}
+        {% if members %}
+          {{ group_sep }}
+          {
+            "role": {{ role | replace: '_', ' ' | jsonify }},
+            "members": [
+              {% for m in members %}
+                {
+                  "name": {{ m.name | default: '' | jsonify }},
+                  "description": {{ m.description | default: '' | jsonify }}
+                }{% unless forloop.last %},{% endunless %}
+              {% endfor %}
+            ]
+          }
+          {% assign group_sep = ',' %}
+        {% endif %}
       {% endfor %}
     ]
   }

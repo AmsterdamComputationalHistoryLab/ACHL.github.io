@@ -1,0 +1,47 @@
+---
+---
+{% comment %}
+  Bibliography entry rendered for the terminal front page. Deliberately plain:
+  no badges, thumbnails or abstract toggles, since those assume the styled page.
+  Lab members are marked so their names can be picked out, matching the
+  behaviour of the normal bibliography.
+{% endcomment %}
+<div class="term-pub">
+  {% comment %}
+    The year is not repeated here: jekyll-scholar already emits a year heading
+    above each group.
+  {% endcomment %}
+  <div class="term-pub-title">{{ entry.title }}</div>
+
+  <div class="term-pub-authors">
+    {% for author in entry.author_array %}
+      {%- assign author_last_name = author.last | remove: '¶' | remove: '&' | remove: '*' | remove: '†' | remove: '^' -%}
+      {%- assign author_is_self = false -%}
+      {%- if site.scholar.last_name contains author_last_name -%}
+        {%- if site.scholar.first_name contains author.first -%}
+          {%- assign author_is_self = true -%}
+        {%- endif -%}
+      {%- endif -%}
+      {%- if forloop.first == false %}, {% endif -%}
+      {%- if author_is_self -%}
+        <span class="term-pub-self">{{ author.first }} {{ author_last_name }}</span>
+      {%- else -%}
+        {{ author.first }} {{ author_last_name }}
+      {%- endif -%}
+    {% endfor %}
+  </div>
+
+  <div class="term-pub-venue">
+    {%- if entry.journal -%}
+      {{ entry.journal }}
+    {%- elsif entry.booktitle -%}
+      In {{ entry.booktitle }}
+    {%- elsif entry.publisher -%}
+      {{ entry.publisher }}
+    {%- endif -%}
+  </div>
+
+  {% if entry.url %}
+    <div class="term-pub-link"><a href="{{ entry.url }}" rel="external noopener">read →</a></div>
+  {% endif %}
+</div>

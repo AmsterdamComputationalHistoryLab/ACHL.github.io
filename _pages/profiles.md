@@ -10,12 +10,16 @@ lab_directors:
   - align: left
     image: melvin.jpg
     content: melvin_wevers.md
+    name: Melvin Wevers
+    description: Assistant Professor in Digital History, applying computational methods to model historical processes.
     image_circular: false
     more_info: >
 
   - align: right
     image: thomassmits.jpeg
     content: thomas_smits.md
+    name: Thomas Smits
+    description: Assistant Professor of Digital History and AI, working on visual culture and multimodal AI techniques.
     image_circular: false
     more_info: >
 
@@ -75,9 +79,9 @@ visiting_researchers:
     more_info: >
 
   - align: right
-    image: Phillip Stenman Baun
-    name:
-    description: Visiting from Aarhus Universty (2023)
+    image:
+    name: Phillip Stenman Baun
+    description: Visiting from Aarhus University (2023)
     image_circular: false
     more_info: >
 

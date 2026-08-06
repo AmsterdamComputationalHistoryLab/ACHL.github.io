@@ -12,18 +12,24 @@ $term-faint: #55524c; // decorative only — never body copy
 $term-muted: #97948b; // meets AA against $term-bg
 $term-bright: #ded9d0;
 $term-err: #d98c74;
+$term-accent: #d9a05b; // warm amber — picks out A C H L in the wordmark
 $term-mono:
   "IBM Plex Mono", ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
 
 .terminal-body {
   margin: 0;
   background: $term-bg;
-  // real viewport height on mobile, where 100vh sits under the browser chrome
-  min-height: 100dvh;
+  // real viewport height on mobile, where 100vh sits under the browser chrome.
+  // The terminal owns the scrolling, so the document itself must not scroll.
+  height: 100dvh;
+  overflow: hidden;
 }
 
+// Fills the viewport: output scrolls, the dock holds.
 .terminal {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
   background: $term-bg;
   font-family: $term-mono;
   font-variant-ligatures: none;
@@ -46,9 +52,17 @@ $term-mono:
 }
 
 .terminal-scroll {
-  height: 100dvh;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
-  padding: clamp(1.5rem, 5vh, 3.5rem) 1.5rem;
+  padding: clamp(1.5rem, 5vh, 3.5rem) 1.5rem 1rem;
+}
+
+.terminal-dock {
+  flex: 0 0 auto;
+  border-top: 1px solid $term-rule;
+  background: $term-bg;
+  padding: 0.85rem 1.5rem calc(0.85rem + env(safe-area-inset-bottom, 0px));
 }
 
 .terminal-inner {
@@ -77,6 +91,11 @@ $term-mono:
   line-height: 1.4;
   text-transform: uppercase;
   margin: 0 0 1.4rem;
+}
+
+// Each line starts with one of A C H L, so the initials read down the edge.
+.term-initial {
+  color: $term-accent;
 }
 
 .term-tagline {
@@ -109,11 +128,141 @@ $term-mono:
 }
 
 .term-dim {
+  color: $term-muted;
+}
+
+.term-faint {
   color: $term-faint;
+}
+
+// Command names share the wordmark's accent, so anything amber is something
+// you can actually run.
+.term-cmd {
+  color: $term-accent;
 }
 
 .term-err {
   color: $term-err;
+}
+
+// ---- rendered post ----------------------------------------------------------
+// A full news post, images included, printed inside the terminal.
+
+.term-post {
+  white-space: normal;
+  max-width: 40rem;
+  margin: 0 0 0.5rem;
+
+  p {
+    margin: 0 0 1rem;
+    line-height: 1.85;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: $term-bright;
+    font-family: $term-mono;
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    margin: 1.5rem 0 0.6rem;
+  }
+
+  strong,
+  b {
+    color: $term-bright;
+    font-weight: 500;
+  }
+
+  em,
+  i {
+    font-style: italic;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0.5rem 0;
+    border: 1px solid $term-rule;
+    border-radius: 4px;
+  }
+
+  figure {
+    margin: 1.25rem 0;
+  }
+
+  figcaption {
+    color: $term-faint;
+    font-size: 0.72rem;
+    line-height: 1.6;
+    margin-top: 0.4rem;
+  }
+
+  // the theme's zoom/figure helpers assume the light page; neutralise them
+  .z-depth-1 {
+    box-shadow: none;
+  }
+
+  blockquote {
+    border-left: 2px solid $term-rule;
+    margin: 1rem 0;
+    padding-left: 1rem;
+    color: $term-faint;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.2rem;
+    margin: 0 0 1rem;
+  }
+}
+
+// ---- bibliography -----------------------------------------------------------
+// Rendered by _layouts/bib_terminal.liquid.
+
+.term-pubs {
+  white-space: normal;
+
+  ol,
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  h2.bibliography {
+    color: $term-faint;
+    font-family: $term-mono;
+    font-size: 0.74rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    margin: 1.2rem 0 0.4rem;
+  }
+}
+
+.term-pub {
+  margin: 0 0 1.2rem;
+  max-width: 40rem;
+}
+
+.term-pub-title {
+  color: $term-bright;
+}
+
+.term-pub-authors,
+.term-pub-venue {
+  color: $term-muted;
+}
+
+.term-pub-self {
+  color: $term-accent;
+}
+
+.term-pub-link {
+  margin-top: 0.2rem;
 }
 
 // ---- prompt -----------------------------------------------------------------
@@ -145,12 +294,52 @@ $term-mono:
   }
 }
 
+// nano-style key bar: the commands stay reachable however long the output runs
+.term-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-top: 0.6rem;
+}
+
+.term-bar-cmds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+}
+
+.term-bar-cmd {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 0.76rem;
+  color: $term-accent;
+  cursor: pointer;
+
+  &::before {
+    content: "$ ";
+    color: $term-faint;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: #fff;
+    outline: none;
+    text-decoration: underline;
+  }
+}
+
 .term-status {
   color: $term-faint;
-  font-size: 0.74rem;
-  margin: 0.9rem 0 0;
+  font-size: 0.72rem;
+  margin: 0;
   min-height: 1.4em;
   user-select: none;
+  white-space: nowrap;
 }
 
 .term-cursor {
@@ -174,6 +363,68 @@ $term-mono:
   50%,
   100% {
     opacity: 0;
+  }
+}
+
+// ---- easter egg -------------------------------------------------------------
+// Applied for ~1.3s when someone asks the terminal to define DH, then removed.
+
+// The text must stay readable throughout — a washed-out screen reads as a
+// broken page, not as a glitch. So: chromatic fringing and judder, no invert.
+.terminal.is-glitching {
+  .terminal-inner {
+    animation: term-skew 0.16s steps(3, end) infinite;
+    text-shadow:
+      1px 0 rgba(217, 140, 116, 0.75),
+      -1px 0 rgba(120, 190, 210, 0.6);
+  }
+
+  .terminal-scroll {
+    animation: term-jump 0.3s steps(2, end) infinite;
+  }
+
+  &::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.32) 0 1px,
+      transparent 1px 3px
+    );
+  }
+}
+
+@keyframes term-jump {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.82;
+  }
+}
+
+@keyframes term-skew {
+  0% {
+    transform: translateX(0) skewX(0deg);
+  }
+  33% {
+    transform: translateX(-3px) skewX(-0.7deg);
+  }
+  66% {
+    transform: translateX(4px) skewX(0.9deg);
+  }
+  100% {
+    transform: translateX(0) skewX(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal.is-glitching,
+  .terminal.is-glitching .terminal-inner {
+    animation: none;
   }
 }
 
