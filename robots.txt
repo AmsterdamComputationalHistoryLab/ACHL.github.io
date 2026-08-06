@@ -1,4 +1,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://amsterdamcomputationalhistorylab.github.io/ACHL.github.io/sitemap.xml
+Sitemap: https://achl.nl/sitemap.xml
