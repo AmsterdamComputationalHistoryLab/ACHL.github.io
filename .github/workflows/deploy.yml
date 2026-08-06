@@ -82,6 +82,10 @@ jobs:
         run: |
           npm install -g purgecss
           purgecss -c purgecss.config.js
+      - name: Disable Jekyll on Pages 🚫
+        # _site is already built; without this GitHub Pages re-runs Jekyll
+        # over the output branch and the build fails.
+        run: touch _site/.nojekyll
       - name: Deploy 🚀
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4
