@@ -1,4 +1,6 @@
 source 'https://rubygems.org'
+# no longer a default gem as of Ruby 4.0; jekyll-twitter-plugin requires it
+gem 'ostruct'
 group :jekyll_plugins do
     gem 'classifier-reborn'
     gem 'jekyll'
