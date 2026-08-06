@@ -1,0 +1,179 @@
+/*******************************************************************************
+ * Terminal-style masthead (see _includes/motd.liquid).
+ *
+ * Deliberately dark in both site themes: the console conceit only reads as a
+ * console against a dark ground, so these colours are local rather than
+ * inherited from the theme variables.
+ ******************************************************************************/
+
+$motd-bg: #0d0d0c;
+$motd-rule: #232220;
+$motd-faint: #55524c; // decorative only — never body copy
+$motd-muted: #97948b; // meets AA against $motd-bg
+$motd-bright: #ded9d0;
+// IBM Plex Mono is loaded in _includes/head.liquid; the rest are fallbacks
+// for the render before it arrives (font-display: swap).
+$motd-mono:
+  "IBM Plex Mono", ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
+
+.motd {
+  background: $motd-bg;
+  border-radius: 10px;
+  padding: 2.25rem 1.75rem;
+  margin-bottom: 2.5rem;
+  font-family: $motd-mono;
+  font-variant-ligatures: none;
+
+  .motd-inner {
+    max-width: 34rem;
+    margin: 0 auto;
+  }
+
+  // ---- masthead -----------------------------------------------------------
+
+  .motd-conn {
+    color: $motd-muted;
+    font-size: 0.7rem;
+    letter-spacing: 0.02em;
+    margin: 0 0 1.5rem;
+  }
+
+  .motd-host {
+    color: $motd-bright;
+  }
+
+  .motd-wordmark {
+    color: $motd-bright;
+    font-family: $motd-mono;
+    font-size: 1.2rem;
+    font-weight: 400;
+    letter-spacing: 0.15em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    margin: 0 0 1.4rem;
+  }
+
+  .motd-tagline {
+    color: $motd-muted;
+    font-size: 0.78rem;
+    line-height: 1.8;
+    border-top: 1px solid $motd-rule;
+    padding-top: 1.4rem;
+    margin: 0 0 1.9rem;
+  }
+
+  // ---- command list -------------------------------------------------------
+
+  .motd-label {
+    color: $motd-faint;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: lowercase;
+    margin: 0 0 0.6rem;
+  }
+
+  .motd-nav {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    // hold the count column near the commands rather than at the block edge
+    max-width: 19rem;
+
+    li {
+      // prompt | command | count — the third column keeps counts aligned
+      display: grid;
+      grid-template-columns: 1rem 1fr auto;
+      align-items: baseline;
+      column-gap: 0.5rem;
+      padding: 0.28rem 0;
+      font-size: 0.8rem;
+    }
+
+    a {
+      color: $motd-bright;
+      text-decoration: none;
+      border-bottom: 1px solid $motd-rule;
+      justify-self: start;
+      transition: color 0.15s ease, border-color 0.15s ease;
+
+      &:hover,
+      &:focus-visible {
+        color: #fff;
+        border-bottom-color: $motd-muted;
+      }
+    }
+  }
+
+  .motd-prompt {
+    color: $motd-faint;
+  }
+
+  .motd-count {
+    color: $motd-faint;
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // ---- prompt line --------------------------------------------------------
+
+  .motd-cli {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-top: 1px solid $motd-rule;
+    margin: 1.4rem 0 0;
+    padding-top: 1rem;
+    min-height: 2.1rem;
+    font-size: 0.74rem;
+  }
+
+  .motd-user {
+    color: $motd-faint;
+    flex: none;
+  }
+
+  .motd-typed {
+    color: $motd-muted;
+  }
+
+  .motd-cursor {
+    display: inline-block;
+    width: 6px;
+    height: 0.78rem;
+    background: $motd-faint;
+    flex: none;
+    animation: motd-blink 1.16s step-end infinite;
+  }
+}
+
+@keyframes motd-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 576px) {
+  .motd {
+    padding: 1.75rem 1.25rem;
+
+    .motd-wordmark {
+      font-size: 1.05rem;
+    }
+
+    // the typed hint is too wide to be useful on a phone
+    .motd-cli {
+      display: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motd .motd-cursor {
+    animation: none;
+  }
+}

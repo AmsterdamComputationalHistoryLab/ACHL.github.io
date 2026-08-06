@@ -1,0 +1,59 @@
+{% comment %}
+  Terminal-style masthead for the front page. Enabled per-page with `motd: true`.
+  Counts are derived from the collections themselves so they cannot go stale.
+  People live in the front matter of _pages/profiles.md, grouped by role.
+{% endcomment %}
+
+{% assign news_count = site.news | size %}
+
+{% assign people_count = 0 %}
+{% assign profiles_page = site.pages | where: 'permalink', '/people/' | first %}
+{% if profiles_page %}
+  {% assign role_groups = 'lab_directors,affiliated_researchers,postdocs,phd_students,visiting_researchers' | split: ',' %}
+  {% for role in role_groups %}
+    {% assign members = profiles_page[role] %}
+    {% if members %}
+      {% assign people_count = people_count | plus: members.size %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+
+<div class="motd">
+  <div class="motd-inner">
+    <p class="motd-conn">Connected to <span class="motd-host">achl.nl</span> — University of Amsterdam</p>
+
+    <h1 class="motd-wordmark">Amsterdam<br />Computational<br />History Lab</h1>
+
+    <p class="motd-tagline">
+      We advance historical research through rigorous computational methods, expanding what questions historians can
+      ask — and how they can answer them.
+    </p>
+
+    <p class="motd-label" id="motd-commands-label">Available commands</p>
+    <ul class="motd-nav" aria-labelledby="motd-commands-label">
+      <li>
+        <span class="motd-prompt" aria-hidden="true">$</span>
+        <a href="{{ '/' | relative_url }}" data-hint="Who we are, how we work, and where to find us.">about</a>
+      </li>
+      <li>
+        <span class="motd-prompt" aria-hidden="true">$</span>
+        <a href="{{ '/blog/' | relative_url }}" data-hint="Papers, talks, and news from the lab.">updates</a>
+        {% if news_count > 0 %}<span class="motd-count">{{ news_count }}</span>{% endif %}
+      </li>
+      <li>
+        <span class="motd-prompt" aria-hidden="true">$</span>
+        <a href="{{ '/publications/' | relative_url }}" data-hint="Peer-reviewed work from the lab.">publications</a>
+      </li>
+      <li>
+        <span class="motd-prompt" aria-hidden="true">$</span>
+        <a href="{{ '/people/' | relative_url }}" data-hint="Researchers, doctoral students, and visitors.">people</a>
+        {% if people_count > 0 %}<span class="motd-count">{{ people_count }}</span>{% endif %}
+      </li>
+    </ul>
+
+    <p class="motd-cli" aria-hidden="true">
+      <span class="motd-user">visitor@achl:~$</span>
+      <span class="motd-typed" id="motd-typed"></span><span class="motd-cursor" id="motd-cursor"></span>
+    </p>
+  </div>
+</div>

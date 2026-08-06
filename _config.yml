@@ -117,9 +117,6 @@ collections:
       layout: post
     output: true
     permalink: /news/:path/
-  projects:
-    output: true
-    permalink: /:collection/:title/
 
 announcements:
   enabled: true
@@ -153,6 +150,7 @@ kramdown:
 # Includes & excludes
 include: ["_pages"]
 exclude:
+  - achl_motd_header_no_metadata_block.html # design mockup, kept for reference
   - bin
   - CONTRIBUTING.md
   - CUSTOMIZE.md
@@ -231,8 +229,9 @@ display_categories: ["blockquotes"] # these categories will be displayed on the 
 # -----------------------------------------------------------------------------
 
 scholar:
-  last_name: [Einstein]
-  first_name: [Albert, A.]
+  # names bolded in the rendered bibliography
+  last_name: [Wevers, Smits]
+  first_name: [Melvin, M., Thomas, T.]
 
   style: apa
   locale: en
