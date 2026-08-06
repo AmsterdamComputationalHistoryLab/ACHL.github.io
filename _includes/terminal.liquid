@@ -1,0 +1,100 @@
+{% comment %}
+  Full-screen terminal front page.
+
+  The page's markdown is rendered into .terminal-fallback: that is what
+  crawlers and no-JS visitors get, and it is also the source the `about`
+  command reads from, so the copy lives in exactly one place.
+{% endcomment %}
+
+{% assign news_items = site.news | sort: 'date' | reverse %}
+
+{% assign people_count = 0 %}
+{% assign profiles_page = site.pages | where: 'permalink', '/people/' | first %}
+{% if profiles_page %}
+  {% assign role_groups = 'lab_directors,affiliated_researchers,postdocs,phd_students,visiting_researchers' | split: ',' %}
+  {% for role in role_groups %}
+    {% assign members = profiles_page[role] %}
+    {% if members %}
+      {% assign people_count = people_count | plus: members.size %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+
+<main class="terminal" id="terminal">
+  <div class="terminal-scroll" id="terminal-scroll">
+    <div class="terminal-inner">
+      <p class="term-conn">Connected to <span class="term-host">achl.nl</span> — University of Amsterdam</p>
+
+      <h1 class="term-wordmark">Amsterdam<br />Computational<br />History Lab</h1>
+
+      <p class="term-tagline">
+        We advance historical research through computational methods, expanding what questions historians can
+        ask — and how they can answer them.
+      </p>
+
+      <!-- command output is printed here -->
+      <div id="terminal-out" class="term-out" aria-live="polite"></div>
+
+      <form class="term-inputline" id="terminal-form" autocomplete="off">
+        <label class="term-user" for="terminal-input">visitor@achl:~$</label>
+        <input
+          class="term-input"
+          id="terminal-input"
+          type="text"
+          name="command"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          aria-label="Terminal command input. Type help for available commands."
+        >
+        <span class="term-cursor" id="terminal-cursor" aria-hidden="true"></span>
+      </form>
+
+      <!-- always-on status line; decorative, so hidden from assistive tech -->
+      <p class="term-status" id="terminal-status" aria-hidden="true"></p>
+
+      <!-- Real content: shown when JS is unavailable, and read by the `about`
+           command. Hidden by the script once the terminal takes over. -->
+      <div class="terminal-fallback" id="terminal-fallback">
+        <div id="terminal-about">{{ content }}</div>
+
+        <h2>Updates</h2>
+        <ul>
+          {% for item in news_items %}
+            <li>
+              <a href="{{ item.url | relative_url }}">{{ item.title }}</a>
+              <time datetime="{{ item.date | date_to_xmlschema }}">{{ item.date | date: '%b %d, %Y' }}</time>
+            </li>
+          {% endfor %}
+        </ul>
+
+        <ul>
+          <li><a href="{{ '/publications/' | relative_url }}">Publications</a></li>
+          <li><a href="{{ '/people/' | relative_url }}">People</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script type="application/json" id="terminal-data">
+  {
+    "counts": { "updates": {{ news_items | size }}, "people": {{ people_count }} },
+    "urls": {
+      "updates": {{ '/blog/' | relative_url | jsonify }},
+      "publications": {{ '/publications/' | relative_url | jsonify }},
+      "people": {{ '/people/' | relative_url | jsonify }}
+    },
+    "news": [
+      {% for item in news_items %}
+        {
+          "title": {{ item.title | jsonify }},
+          "date": {{ item.date | date: '%Y-%m-%d' | jsonify }},
+          "url": {{ item.url | relative_url | jsonify }},
+          "body": {{ item.content | strip_html | normalize_whitespace | strip | jsonify }}
+        }{% unless forloop.last %},{% endunless %}
+      {% endfor %}
+    ]
+  }
+</script>

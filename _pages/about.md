@@ -1,15 +1,7 @@
 ---
-layout: about
+layout: terminal
 title: About
 permalink: /
-subtitle:
-
-motd: true # terminal masthead; replaces the page header and profile image
-
-news: true # includes a list of news items
-latest_posts: false # includes a list of the newest posts
-selected_papers: false # includes a list of papers marked as "selected={true}"
-social: true # includes social icons at the bottom of the page
 ---
 
 The Computational History Lab advances historical research through computational methods including multimodal analysis, machine learning, text mining, and network analysis. We develop and apply both quantitative and qualitative computational approaches to expand what questions historians can ask and how they can answer them.

@@ -1,0 +1,230 @@
+/*******************************************************************************
+ * Full-screen terminal front page (see _includes/terminal.liquid).
+ *
+ * Deliberately dark regardless of site theme: the console conceit only reads
+ * as a console against a dark ground, so these colours are local rather than
+ * inherited from the theme variables.
+ ******************************************************************************/
+
+$term-bg: #0d0d0c;
+$term-rule: #232220;
+$term-faint: #55524c; // decorative only — never body copy
+$term-muted: #97948b; // meets AA against $term-bg
+$term-bright: #ded9d0;
+$term-err: #d98c74;
+$term-mono:
+  "IBM Plex Mono", ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
+
+.terminal-body {
+  margin: 0;
+  background: $term-bg;
+  // real viewport height on mobile, where 100vh sits under the browser chrome
+  min-height: 100dvh;
+}
+
+.terminal {
+  display: block;
+  background: $term-bg;
+  font-family: $term-mono;
+  font-variant-ligatures: none;
+  font-size: 0.82rem;
+  line-height: 1.75;
+  color: $term-muted;
+  cursor: text;
+
+  a {
+    color: $term-bright;
+    text-decoration: none;
+    border-bottom: 1px solid $term-rule;
+
+    &:hover,
+    &:focus-visible {
+      color: #fff;
+      border-bottom-color: $term-muted;
+    }
+  }
+}
+
+.terminal-scroll {
+  height: 100dvh;
+  overflow-y: auto;
+  padding: clamp(1.5rem, 5vh, 3.5rem) 1.5rem;
+}
+
+.terminal-inner {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+// ---- masthead ---------------------------------------------------------------
+
+.term-conn {
+  color: $term-muted;
+  font-size: 0.7rem;
+  margin: 0 0 1.5rem;
+}
+
+.term-host {
+  color: $term-bright;
+}
+
+.term-wordmark {
+  color: $term-bright;
+  font-family: $term-mono;
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  margin: 0 0 1.4rem;
+}
+
+.term-tagline {
+  color: $term-muted;
+  font-size: 0.78rem;
+  line-height: 1.8;
+  border-top: 1px solid $term-rule;
+  border-bottom: 1px solid $term-rule;
+  padding: 1.4rem 0;
+  margin: 0 0 1.5rem;
+}
+
+// ---- output -----------------------------------------------------------------
+
+.term-out {
+  white-space: pre-wrap;
+}
+
+.term-line {
+  min-height: 1.4em;
+}
+
+.term-echo {
+  color: $term-bright;
+  margin-top: 0.4rem;
+}
+
+.term-strong {
+  color: $term-bright;
+}
+
+.term-dim {
+  color: $term-faint;
+}
+
+.term-err {
+  color: $term-err;
+}
+
+// ---- prompt -----------------------------------------------------------------
+
+.term-inputline {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.term-user {
+  color: $term-faint;
+  flex: none;
+}
+
+.term-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: $term-bright;
+  font: inherit;
+  caret-color: $term-bright;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.term-status {
+  color: $term-faint;
+  font-size: 0.74rem;
+  margin: 0.9rem 0 0;
+  min-height: 1.4em;
+  user-select: none;
+}
+
+.term-cursor {
+  display: inline-block;
+  width: 6px;
+  height: 0.8rem;
+  background: $term-faint;
+  flex: none;
+  animation: term-blink 1.16s step-end infinite;
+
+  &.is-hidden {
+    display: none;
+  }
+}
+
+@keyframes term-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+// ---- fallback ---------------------------------------------------------------
+// Shown when the script does not run; hidden once the terminal takes over.
+
+.terminal-fallback {
+  margin-top: 2rem;
+  color: $term-muted;
+
+  h2 {
+    color: $term-bright;
+    font-family: $term-mono;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 2rem 0 0.75rem;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  li {
+    padding: 0.2rem 0;
+  }
+
+  time {
+    color: $term-faint;
+    margin-left: 0.5rem;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .terminal {
+    font-size: 0.78rem;
+  }
+
+  .terminal-scroll {
+    padding: 1.5rem 1.1rem;
+  }
+
+  .term-wordmark {
+    font-size: 1.02rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .term-cursor {
+    animation: none;
+  }
+}
