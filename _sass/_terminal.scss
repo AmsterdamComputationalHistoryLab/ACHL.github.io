@@ -6,18 +6,55 @@
  * inherited from the theme variables.
  ******************************************************************************/
 
-$term-bg: #0d0d0c;
-$term-rule: #232220;
-$term-faint: #55524c; // decorative only — never body copy
-$term-muted: #97948b; // meets AA against $term-bg
-$term-bright: #ded9d0;
-$term-err: #d98c74;
-$term-accent: #d9a05b; // warm amber — picks out A C H L in the wordmark
-$term-year: #cf7a5c; // terracotta — year headings; 6.1:1 on $term-bg
+// Colours resolve through custom properties so a theme can be swapped at
+// runtime (see the `theme` command). The SCSS names are kept as aliases, so
+// every rule below reads the same as before.
+$term-bg: var(--term-bg);
+$term-rule: var(--term-rule);
+$term-faint: var(--term-faint); // decorative only — never body copy
+$term-muted: var(--term-muted); // meets AA against the background
+$term-bright: var(--term-bright);
+$term-err: var(--term-err);
+$term-accent: var(--term-accent); // picks out A C H L in the wordmark
+$term-year: var(--term-year); // year headings
 $term-mono:
   "IBM Plex Mono", ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
 
 .terminal-body {
+  // default: warm amber on near-black
+  --term-bg: #0d0d0c;
+  --term-rule: #232220;
+  --term-faint: #55524c;
+  --term-muted: #97948b;
+  --term-bright: #ded9d0;
+  --term-err: #d98c74;
+  --term-accent: #d9a05b;
+  --term-year: #cf7a5c;
+
+  // Dracula, for anyone who would rather have it.
+  &[data-term-theme="dracula"] {
+    --term-bg: #282a36;
+    --term-rule: #44475a;
+    --term-faint: #6272a4;
+    --term-muted: #c3c9de;
+    --term-bright: #f8f8f2;
+    --term-err: #ff5555;
+    --term-accent: #ffb86c;
+    --term-year: #ff79c6;
+  }
+
+  // Green phosphor — what a VT220 actually looked like.
+  &[data-term-theme="phosphor"] {
+    --term-bg: #0a0f0a;
+    --term-rule: #1c2b1c;
+    --term-faint: #3f6b42;
+    --term-muted: #7fc98a;
+    --term-bright: #c8f7cd;
+    --term-err: #ff9f6e;
+    --term-accent: #4ee36a;
+    --term-year: #8fe3a8;
+  }
+
   margin: 0;
   background: $term-bg;
 
@@ -186,6 +223,95 @@ $term-mono:
   }
 }
 
+// ---- tap-first menu ---------------------------------------------------------
+// Shown on phones in place of the prompt (see .is-tap below).
+
+.term-tapmenu {
+  margin: 0 0 1.4rem;
+}
+
+.term-tap {
+  display: grid;
+  grid-template-columns: 1rem 1fr auto;
+  align-items: baseline;
+  column-gap: 0.6rem;
+  width: 100%;
+  appearance: none;
+  background: none;
+  border: 0;
+  border-top: 1px solid $term-rule;
+  padding: 0.62rem 0.2rem;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:last-of-type {
+    border-bottom: 1px solid $term-rule;
+  }
+
+  &:active {
+    background: rgba(217, 160, 91, 0.08);
+  }
+}
+
+.term-tap-prompt {
+  color: $term-faint;
+}
+
+.term-tap-name {
+  color: $term-accent;
+  font-size: 0.95rem;
+}
+
+.term-tap-desc {
+  grid-column: 2;
+  color: $term-muted;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.term-tap-count {
+  grid-row: 1;
+  grid-column: 3;
+  color: $term-faint;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.term-tap-toggle {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0.9rem 0.2rem 0;
+  font: inherit;
+  font-size: 0.72rem;
+  color: $term-faint;
+  cursor: pointer;
+
+  &:active {
+    color: $term-muted;
+  }
+}
+
+// The prompt is put away until the visitor asks for it.
+.terminal.is-tap {
+  .term-inputline,
+  .term-status {
+    display: none;
+  }
+
+  &.show-input {
+    .term-inputline,
+    .term-status {
+      display: flex;
+    }
+
+    .term-status {
+      display: block;
+    }
+  }
+}
+
 // ---- output -----------------------------------------------------------------
 
 .term-out {
@@ -196,9 +322,20 @@ $term-mono:
   min-height: 1.4em;
 }
 
+// A rule above each command marks where one block of output ends and the next
+// begins — the job a fresh prompt does in a real shell, where the screen is
+// not one long scroll of accumulated results.
 .term-echo {
   color: $term-bright;
-  margin-top: 0.4rem;
+  border-top: 1px solid $term-rule;
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+
+  &:first-child {
+    border-top: 0;
+    margin-top: 0;
+    padding-top: 0;
+  }
 }
 
 .term-strong {
@@ -560,6 +697,30 @@ $term-mono:
 
   .term-recent-item {
     padding: 0.3rem 0;
+  }
+
+  // Tighten the masthead so the commands are on screen without scrolling.
+  .terminal-scroll {
+    padding-top: 1.5rem;
+  }
+
+  .term-conn {
+    margin-bottom: 1rem;
+  }
+
+  .term-wordmark {
+    font-size: 0.98rem;
+    line-height: 1.35;
+    margin-bottom: 1rem;
+  }
+
+  .term-tagline {
+    padding: 1rem 0;
+    margin-bottom: 1.1rem;
+  }
+
+  .term-recent {
+    margin-bottom: 1.2rem;
   }
 
   .terminal-scroll {

@@ -29,14 +29,14 @@ affiliated_researchers:
 
   - align: left
     image:
-    name: Dr. Tim Verlaan
+    name: Tim Verlaan
     description:
     image_circular: false
     more_info: >
 
   - align: right
     image:
-    name: Dr. Vincent Kuitenbrouwer
+    name: Vincent Kuitenbrouwer
     description:
     image_circular: false
     more_info: >
@@ -44,7 +44,7 @@ affiliated_researchers:
 postdocs:
   - align: left
     image:
-    name: Dr.Piera Riccio
+    name: Piera Riccio
     description: Working in the Visual Imaginaries of Gender Project
     image_circular: false
     more_info: >

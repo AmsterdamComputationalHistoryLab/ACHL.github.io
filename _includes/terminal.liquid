@@ -59,6 +59,12 @@
         </div>
       {% endif %}
 
+      {% comment %}
+        Populated by the script on narrow screens, where typing means fighting
+        the on-screen keyboard. Empty otherwise.
+      {% endcomment %}
+      <div class="term-tapmenu" id="terminal-tapmenu" hidden></div>
+
       <!-- command output is printed here -->
       <div id="terminal-out" class="term-out" aria-live="polite"></div>
 

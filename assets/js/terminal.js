@@ -23,6 +23,10 @@
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // A phone: the on-screen keyboard covers half the viewport and there is no
+  // Tab key, so the terminal is driven by tapping rather than typing.
+  const tapFirst = window.matchMedia("(max-width: 576px), (pointer: coarse)").matches;
+
   // The about copy lives in the page markdown; read it before hiding it.
   const aboutParas = Array.from(document.querySelectorAll("#terminal-about p"))
     .map((p) => p.textContent.trim())
@@ -201,18 +205,56 @@
 
   // ---- commands -------------------------------------------------------------
 
+  // ---- themes ---------------------------------------------------------------
+  // The palettes live in CSS custom properties; this only flips the attribute
+  // they hang off, and remembers the choice.
+
+  // name -> the data-term-theme value. The default carries null (no attribute),
+  // so membership is tested with `in` — a falsy value is still a real theme.
+  const THEMES = { achl: null, dracula: "dracula", phosphor: "phosphor" };
+  const THEME_KEY = "achl-terminal-theme";
+
+  function currentTheme() {
+    const attr = document.body.getAttribute("data-term-theme");
+    for (const name in THEMES) if (THEMES[name] === attr) return name;
+    return "achl";
+  }
+
+  function setTheme(name) {
+    const value = THEMES[name];
+    if (value == null) document.body.removeAttribute("data-term-theme");
+    else document.body.setAttribute("data-term-theme", value);
+    try {
+      localStorage.setItem(THEME_KEY, name);
+    } catch (e) {
+      /* private browsing: the choice just will not persist */
+    }
+  }
+
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved && saved in THEMES) setTheme(saved);
+  } catch (e) {
+    /* no storage available */
+  }
+
+  // One list, used for both the typed `help` output and the tap menu, so the
+  // two cannot drift apart.
+  const HELP_ROWS = () => [
+    ["about", "what the lab does", null],
+    ["updates [n]", "list every post, or just the last n", data.counts.updates],
+    ["open <n>", "read post number n", null],
+    ["publications", "a selection of the lab's work", null],
+    ["people", "researchers and visitors", data.counts.people],
+    ["theme [name]", "switch colour scheme", null],
+    ["clear", "clear the screen", null],
+  ];
+
   const COMMANDS = {
     help() {
       line("Available commands", "term-dim");
       blank();
-      const rows = [
-        ["about", "what the lab does", null],
-        ["updates [n]", "list every post, or just the last n", data.counts.updates],
-        ["open <n>", "read post number n", null],
-        ["publications", "a selection of the lab's work", null],
-        ["people", "researchers and visitors", data.counts.people],
-        ["clear", "clear the screen", null],
-      ];
+      const rows = HELP_ROWS();
       const width = Math.max(...rows.map((r) => r[0].length)) + 4;
       const longest = Math.max(...rows.map((r) => r[1].length));
       // Two columns only if they genuinely fit; otherwise the browser re-wraps
@@ -426,6 +468,46 @@
       });
     },
 
+    theme(arg) {
+      const want = (arg || "").trim().toLowerCase();
+      const names = Object.keys(THEMES);
+
+      if (!want) {
+        line("Available themes", "term-dim");
+        blank();
+        names.forEach((n) => {
+          const active = n === currentTheme();
+          richLine([
+            ["  ", null],
+            [n, "term-cmd"],
+            [active ? "  (current)" : "", "term-faint"],
+          ]);
+        });
+        blank();
+        richLine([["theme ", "term-cmd"], ["<name> to switch.", "term-dim"]]);
+        return;
+      }
+
+      if (!(want in THEMES)) {
+        line("no such theme: " + want, "term-err");
+        line("try: " + names.join(", "), "term-dim");
+        return;
+      }
+
+      setTheme(want);
+      richLine([["switched to ", "term-dim"], [want, "term-cmd"], [".", "term-dim"]]);
+    },
+
+    // Not listed in help — findable by anyone who tries it.
+    whoami() {
+      line("visitor", "term-strong");
+      blank();
+      line("uid=1000(visitor) gid=1000(curious) groups=1000(curious),27(historians)", "term-dim");
+      blank();
+      line("No further records survive. You are, for now, a gap in the archive —");
+      line("which is the interesting part.");
+    },
+
     clear() {
       out.textContent = "";
       // A bare screen hides every command, so reset to the boot state instead.
@@ -607,8 +689,10 @@
   syncCursor();
 
   // Clicking anywhere in the terminal focuses the prompt, unless the visitor
-  // is selecting text or following a link.
+  // is selecting text or following a link. Not on a phone, where that would
+  // throw the keyboard up over half the screen on every stray tap.
   root.addEventListener("mousedown", (e) => {
+    if (tapFirst && !root.classList.contains("show-input")) return;
     if (e.target.tagName === "A" || e.target.tagName === "BUTTON") return;
     if (window.getSelection().toString()) return;
     if (e.target !== input) {
@@ -617,10 +701,74 @@
     }
   });
 
+  // ---- tap-first layout -----------------------------------------------------
+  //
+  // On a phone the on-screen keyboard covers half the viewport and there is no
+  // Tab key, so typing is the worst way to drive this. The prompt is put away
+  // and the commands become the primary control, with typing still available.
+
+  function buildTapMenu() {
+    const menu = document.getElementById("terminal-tapmenu");
+    if (!menu) return;
+    menu.innerHTML = "";
+
+    // Commands are the navigation, so they come before the updates on a phone;
+    // otherwise the masthead and the update list push them off the first screen.
+    const recent = document.querySelector(".term-recent");
+    if (recent && recent.parentNode) recent.parentNode.insertBefore(menu, recent);
+
+    HELP_ROWS().forEach(([name, desc, count]) => {
+      // `open <n>` needs an argument, so it has no meaning as a bare tap
+      if (name.indexOf("<") !== -1) return;
+      const cmd = name.split(" ")[0];
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "term-tap";
+      btn.innerHTML =
+        '<span class="term-tap-prompt" aria-hidden="true">$</span>' +
+        '<span class="term-tap-name"></span>' +
+        '<span class="term-tap-desc"></span>' +
+        (count != null ? '<span class="term-tap-count"></span>' : "");
+      btn.querySelector(".term-tap-name").textContent = cmd;
+      btn.querySelector(".term-tap-desc").textContent = desc;
+      if (count != null) btn.querySelector(".term-tap-count").textContent = count;
+
+      btn.addEventListener("click", () => {
+        history.push(cmd);
+        histPos = -1;
+        run(cmd);
+      });
+      menu.appendChild(btn);
+    });
+
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "term-tap-toggle";
+    toggle.textContent = "⌨ type a command instead";
+    toggle.addEventListener("click", () => {
+      root.classList.add("show-input");
+      toggle.remove();
+      input.focus();
+    });
+    menu.appendChild(toggle);
+
+    menu.hidden = false;
+  }
+
   // ---- boot -----------------------------------------------------------------
 
   function boot() {
     startStatus();
+
+    // On a phone the commands are the landing state: a tappable menu instead of
+    // a printed help listing the visitor would have to type back in.
+    if (tapFirst) {
+      root.classList.add("is-tap");
+      buildTapMenu();
+      return;
+    }
+
     if (reduceMotion) {
       COMMANDS.help();
       blank();
@@ -634,5 +782,5 @@
   }
 
   boot();
-  if (window.matchMedia("(min-width: 700px)").matches) input.focus();
+  if (!tapFirst && window.matchMedia("(min-width: 700px)").matches) input.focus();
 })();
