@@ -50,9 +50,6 @@
     {%- elsif entry.publisher -%}
       {{ entry.publisher }}
     {%- endif -%}
+    {%- if entry.url %} <a class="term-pub-link" href="{{ entry.url }}" rel="external noopener">read →</a>{% endif -%}
   </div>
-
-  {% if entry.url %}
-    <div class="term-pub-link"><a href="{{ entry.url }}" rel="external noopener">read →</a></div>
-  {% endif %}
 </div>

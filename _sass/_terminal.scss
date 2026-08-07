@@ -327,8 +327,10 @@ $term-mono:
   color: $term-faint;
 }
 
+// Sits inline after the venue, so it must not stretch the line.
 .term-pub-link {
-  margin-top: 0.2rem;
+  margin-left: 0.5rem;
+  white-space: nowrap;
 }
 
 // ---- prompt -----------------------------------------------------------------

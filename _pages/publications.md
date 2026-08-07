@@ -2,7 +2,7 @@
 layout: page
 permalink: /publications/
 title: Publications
-description: Papers by the lab, in reverse chronological order.
+description: A selection of work by the lab, oldest first.
 nav: true
 nav_order: 3
 ---

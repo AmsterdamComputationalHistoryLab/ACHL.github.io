@@ -201,7 +201,7 @@
         ["about", "what the lab does", null],
         ["updates [n]", "list every post, or just the last n", data.counts.updates],
         ["open <n>", "read post number n", null],
-        ["publications", "peer-reviewed work", null],
+        ["publications", "a selection of the lab's work", null],
         ["people", "researchers and visitors", data.counts.people],
         ["clear", "clear the screen", null],
       ];
