@@ -14,7 +14,17 @@
   <div class="term-pub-title">{{ entry.title }}</div>
 
   <div class="term-pub-authors">
-    {% for author in entry.author_array %}
+    {% comment %}
+      Edited volumes carry an editor rather than an author, so fall back to it
+      instead of printing an empty line.
+    {% endcomment %}
+    {% assign people = entry.author_array %}
+    {% assign is_edited = false %}
+    {% if people == nil or people == empty %}
+      {% assign people = entry.editor_array %}
+      {% assign is_edited = true %}
+    {% endif %}
+    {% for author in people %}
       {%- assign author_last_name = author.last | remove: '¶' | remove: '&' | remove: '*' | remove: '†' | remove: '^' -%}
       {%- assign author_is_self = false -%}
       {%- if site.scholar.last_name contains author_last_name -%}
@@ -29,6 +39,7 @@
         {{ author.first }} {{ author_last_name }}
       {%- endif -%}
     {% endfor %}
+    {%- if is_edited %} <span class="term-pub-role">(eds.)</span>{% endif -%}
   </div>
 
   <div class="term-pub-venue">
