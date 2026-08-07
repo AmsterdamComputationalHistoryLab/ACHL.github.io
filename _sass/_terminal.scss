@@ -13,6 +13,7 @@ $term-muted: #97948b; // meets AA against $term-bg
 $term-bright: #ded9d0;
 $term-err: #d98c74;
 $term-accent: #d9a05b; // warm amber — picks out A C H L in the wordmark
+$term-year: #cf7a5c; // terracotta — year headings; 6.1:1 on $term-bg
 $term-mono:
   "IBM Plex Mono", ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
 
@@ -320,13 +321,15 @@ $term-mono:
     padding: 0;
   }
 
+  // $term-faint is decorative-only contrast (2.5:1) and was too dim to read
+  // as a section marker.
   h2.bibliography {
-    color: $term-faint;
+    color: $term-year;
     font-family: $term-mono;
-    font-size: 0.74rem;
-    font-weight: 400;
-    letter-spacing: 0.06em;
-    margin: 1.2rem 0 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    margin: 1.6rem 0 0.5rem;
   }
 }
 
