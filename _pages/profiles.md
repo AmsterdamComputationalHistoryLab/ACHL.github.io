@@ -20,6 +20,7 @@ lab_directors:
     image: thomassmits.jpeg
     content: thomas_smits.md
     name: Thomas Smits
+    url: https://thomassmits.eu/
     description: Assistant Professor of Digital History and AI, working on visual culture and multimodal AI techniques.
     image_circular: false
     more_info: >
@@ -53,7 +54,8 @@ phd_students:
   - align: left
     image:
     name: Ruben Ros
-    description: PhD candidate researching technocratic reasoning in Parliamentary debates.
+    url: https://rubenros.nl/
+    description: Researched technocratic reasoning in parliamentary debates; submitted his PhD in 2025.
     image_circular: false
     more_info: >
 
