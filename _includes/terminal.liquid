@@ -41,6 +41,27 @@
       <!-- command output is printed here -->
       <div id="terminal-out" class="term-out" aria-live="polite"></div>
 
+      <!-- The prompt sits in the flow, directly after the output, and scrolls
+           with it. Only the command bar is docked. -->
+      <form class="term-inputline" id="terminal-form" autocomplete="off">
+        <label class="term-user" for="terminal-input">visitor@achl:~$</label>
+        <input
+          class="term-input"
+          id="terminal-input"
+          type="text"
+          name="command"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          aria-label="Terminal command input. Type help for available commands."
+        >
+        <span class="term-cursor" id="terminal-cursor" aria-hidden="true"></span>
+      </form>
+
+      <!-- decorative, so hidden from assistive tech -->
+      <p class="term-status" id="terminal-status" aria-hidden="true"></p>
+
       <!-- Real content: shown when JS is unavailable, and read by the `about`
            command. Hidden by the script once the terminal takes over. -->
       <div class="terminal-fallback" id="terminal-fallback">
@@ -65,40 +86,19 @@
   </div>
 
   {% comment %}
-    Prompt and command bar are docked below the scroll region, so output never
-    pushes them off screen — the same reason a real shell keeps its prompt at
-    the bottom, and the same reason nano keeps its key bar there.
+    Only the command bar is docked, so the navigation stays reachable however
+    long the output runs. The prompt itself scrolls with the output.
   {% endcomment %}
   <div class="terminal-dock">
     <div class="terminal-inner">
-      <form class="term-inputline" id="terminal-form" autocomplete="off">
-        <label class="term-user" for="terminal-input">visitor@achl:~$</label>
-        <input
-          class="term-input"
-          id="terminal-input"
-          type="text"
-          name="command"
-          autocomplete="off"
-          autocapitalize="off"
-          autocorrect="off"
-          spellcheck="false"
-          aria-label="Terminal command input. Type help for available commands."
-        >
-        <span class="term-cursor" id="terminal-cursor" aria-hidden="true"></span>
-      </form>
-
-      <div class="term-bar">
-        <nav class="term-bar-cmds" aria-label="Commands">
-          <button type="button" class="term-bar-cmd" data-cmd="about">about</button>
-          <button type="button" class="term-bar-cmd" data-cmd="updates">updates</button>
-          <button type="button" class="term-bar-cmd" data-cmd="publications">publications</button>
-          <button type="button" class="term-bar-cmd" data-cmd="people">people</button>
-          <button type="button" class="term-bar-cmd" data-cmd="help">help</button>
-          <button type="button" class="term-bar-cmd" data-cmd="clear">clear</button>
-        </nav>
-        <!-- decorative, so hidden from assistive tech -->
-        <p class="term-status" id="terminal-status" aria-hidden="true"></p>
-      </div>
+      <nav class="term-bar-cmds" aria-label="Commands">
+        <button type="button" class="term-bar-cmd" data-cmd="about">about</button>
+        <button type="button" class="term-bar-cmd" data-cmd="updates">updates</button>
+        <button type="button" class="term-bar-cmd" data-cmd="publications">publications</button>
+        <button type="button" class="term-bar-cmd" data-cmd="people">people</button>
+        <button type="button" class="term-bar-cmd" data-cmd="help">help</button>
+        <button type="button" class="term-bar-cmd" data-cmd="clear">clear</button>
+      </nav>
     </div>
   </div>
 </main>

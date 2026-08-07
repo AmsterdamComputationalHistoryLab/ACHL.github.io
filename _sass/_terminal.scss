@@ -299,15 +299,6 @@ $term-mono:
 }
 
 // nano-style key bar: the commands stay reachable however long the output runs
-.term-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  margin-top: 0.6rem;
-}
-
 .term-bar-cmds {
   display: flex;
   flex-wrap: wrap;
@@ -337,13 +328,13 @@ $term-mono:
   }
 }
 
+// Sits directly under the prompt, and scrolls with it.
 .term-status {
   color: $term-faint;
   font-size: 0.72rem;
-  margin: 0;
+  margin: 0.5rem 0 0;
   min-height: 1.4em;
   user-select: none;
-  white-space: nowrap;
 }
 
 .term-cursor {
