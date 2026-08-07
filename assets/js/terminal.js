@@ -87,6 +87,35 @@
     return el;
   }
 
+  // A printed line that runs a command when tapped. Needed wherever output
+  // offers a choice: with the prompt hidden on a phone, a list you can only
+  // respond to by typing is a dead end.
+  function choiceLine(label, cmd, note) {
+    const el = document.createElement("div");
+    el.className = "term-line";
+    el.appendChild(document.createTextNode("  "));
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "term-choice";
+    btn.textContent = label;
+    btn.addEventListener("click", () => {
+      history.push(cmd);
+      histPos = -1;
+      run(cmd);
+    });
+    el.appendChild(btn);
+
+    if (note) {
+      const s = document.createElement("span");
+      s.className = "term-faint";
+      s.textContent = "  " + note;
+      el.appendChild(s);
+    }
+    out.appendChild(el);
+    return el;
+  }
+
   function linkLine(text, href, cls) {
     const el = document.createElement("div");
     el.className = "term-line" + (cls ? " " + cls : "");
@@ -475,16 +504,10 @@
       if (!want) {
         line("Available themes", "term-dim");
         blank();
-        names.forEach((n) => {
-          const active = n === currentTheme();
-          richLine([
-            ["  ", null],
-            [n, "term-cmd"],
-            [active ? "  (current)" : "", "term-faint"],
-          ]);
-        });
+        const active = currentTheme();
+        names.forEach((n) => choiceLine(n, "theme " + n, n === active ? "(current)" : ""));
         blank();
-        richLine([["theme ", "term-cmd"], ["<name> to switch.", "term-dim"]]);
+        line("tap one, or type theme <name>.", "term-dim");
         return;
       }
 
@@ -538,9 +561,13 @@
       name: "Reading room",
       text:
         "Long tables, low lamps, pencils only. A request slip sits half-filled " +
-        "in front of you: the 1943 harbour ledger, marked NOT TRACED since 1998. " +
-        "A door leads to the stacks; a catalogue terminal hums in the corner.",
-      exits: { stacks: "stacks", catalogue: "catalogue", terminal: "catalogue" },
+        "in front of you: the 1943 harbour ledger, marked NOT TRACED since 1998.",
+      exits: {
+        stacks: "stacks",
+        catalogue: "catalogue",
+        scanner: "scanner",
+        terminal: "catalogue",
+      },
       things: {
         slip:
           "Request no. 4471. Item: harbour ledger, 1943. Status: NOT TRACED. " +
@@ -553,11 +580,14 @@
         "A search box over four million scanned index cards. The cards were " +
         "typed, then photographed, then read by a machine that did its best. " +
         "You can search <term>.",
-      exits: { desk: "desk", back: "desk", stacks: "stacks" },
+      exits: { desk: "desk", back: "desk", stacks: "stacks", scanner: "scanner" },
       things: {
         screen:
           "A note taped to the bezel: 'IF NOT FOUND, IT MAY STILL BE HERE. " +
           "CHECK THE READING, NOT THE RECORD.'",
+        cards:
+          "Index cards, typed then photographed then machine-read. The machine " +
+          "was reading a font it had never been shown, in a language it half knew.",
       },
     },
     stacks: {
@@ -565,9 +595,31 @@
       text:
         "Rolling shelves, shut tight. Box labels run in a long numbered line. " +
         "Without a box number you could be here for a year.",
-      exits: { desk: "desk", catalogue: "catalogue", back: "desk" },
+      exits: { desk: "desk", catalogue: "catalogue", scanner: "scanner", back: "desk" },
       things: {
         shelves: "Boxes 1 to 3,900, give or take. None of them says 1943.",
+        labels:
+          "Typed, decades apart, on at least four machines. On the older ones " +
+          "the digit 1 has no serif at all. It is a bare vertical stroke.",
+      },
+    },
+    scanner: {
+      name: "Digitisation bay",
+      text:
+        "A copy stand, a cradle for fragile bindings, and a monitor showing " +
+        "what the machine believes it has just read. Beside it, a tray marked " +
+        "REJECTED — pages the software scored too low to trust.",
+      exits: { desk: "desk", stacks: "stacks", catalogue: "catalogue", back: "desk" },
+      things: {
+        tray:
+          "Forty or so cards pulled for low confidence. Halfway down, a card " +
+          "for a harbour ledger. Where the year should read 1943, the " +
+          "transcription underneath says i943. Someone has initialled it and " +
+          "put it back.",
+        monitor:
+          "Live output. It is reading a handwritten 7 as a 1, and seems pleased " +
+          "with itself.",
+        cradle: "Foam wedges, shaped for a spine that has given up.",
       },
     },
   };
@@ -578,15 +630,48 @@
     wrap(text, COLS()).forEach((l) => line(l));
   }
 
+  function roomExits(r) {
+    return Object.keys(r.exits).filter((e) => e !== "back" && e !== "terminal");
+  }
+
   function gameLook() {
     const r = ROOMS[game.room];
     line(r.name, "term-strong");
     gp(r.text);
     blank();
-    richLine([
-      ["exits: ", "term-faint"],
-      [Object.keys(r.exits).filter((e) => e !== "back" && e !== "terminal").join(", "), "term-cmd"],
-    ]);
+    // Name what can be examined; guessing nouns is the least fun part of a
+    // parser game.
+    if (r.things) {
+      richLine([["you can read: ", "term-faint"], [Object.keys(r.things).join(", "), "term-cmd"]]);
+    }
+    richLine([["exits: ", "term-faint"], [roomExits(r).join(", "), "term-cmd"]]);
+  }
+
+  // A nudge pitched at wherever the player actually is.
+  function gameHint() {
+    if (game.opened) {
+      richLine([["you have the ledger. ", "term-dim"], ["read ledger", "term-cmd"]]);
+      return;
+    }
+    if (game.found) {
+      if (game.room !== "stacks") {
+        richLine([["box 47 is on shelf D. ", "term-dim"], ["go stacks", "term-cmd"]]);
+      } else {
+        richLine([["you have the box number. ", "term-dim"], ["open box 47", "term-cmd"]]);
+      }
+      return;
+    }
+    if (game.room === "catalogue") {
+      gp("The search did not fail. It matched exactly what was typed in.");
+      richLine([["look again at what the screen offered you, and ", "term-dim"], ["search", "term-cmd"], [" that.", "term-dim"]]);
+      return;
+    }
+    if (game.seenTray) {
+      richLine([["you know how the year was transcribed. try the ", "term-dim"], ["catalogue", "term-cmd"], [".", "term-dim"]]);
+      return;
+    }
+    gp("Two places know things: the catalogue, and the bay where the scanning is done.");
+    richLine([["try ", "term-dim"], ["go scanner", "term-cmd"], [" and ", "term-dim"], ["read tray", "term-cmd"], [".", "term-dim"]]);
   }
 
   function gameStart() {
@@ -594,6 +679,7 @@
     game.room = "desk";
     game.found = false;
     game.opened = false;
+    game.seenTray = false;
     // The game owns the input, so the site's own controls step aside: on a
     // phone the prompt is put away, and the tap menu would otherwise send
     // site commands into the archive parser.
@@ -607,9 +693,21 @@
     blank();
     gp(
       "You have a reader's ticket, a pencil, and a record that three " +
-        "archivists have failed to find. Commands: look, go <place>, " +
-        "search <term>, read <thing>, open <thing>, quit.",
+        "archivists have failed to find.",
     );
+    blank();
+    richLine([
+      ["look", "term-cmd"],
+      [" around, ", "term-dim"],
+      ["read", "term-cmd"],
+      [" what you find, ", "term-dim"],
+      ["go", "term-cmd"],
+      [" elsewhere. ", "term-dim"],
+      ["help", "term-cmd"],
+      [" for all commands, ", "term-dim"],
+      ["hint", "term-cmd"],
+      [" if you stall.", "term-dim"],
+    ]);
     blank();
     gameLook();
   }
@@ -635,18 +733,39 @@
       gameEnd();
       return;
     }
-    if (verb === "help" || verb === "?") {
-      gp("look, go <place>, search <term>, read <thing>, open <thing>, quit");
+    if (verb === "help" || verb === "?" || verb === "commands") {
+      line("Commands", "term-dim");
+      blank();
+      [
+        ["look", "describe where you are"],
+        ["go <place>", "move (or just type the place)"],
+        ["read <thing>", "examine something named in the room"],
+        ["search <term>", "at the catalogue only"],
+        ["open <thing>", "in the stacks"],
+        ["hint", "a nudge, if you want one"],
+        ["quit", "sign out"],
+      ].forEach(([c, d]) => richLine([["  ", null], [c.padEnd(15), "term-cmd"], [d, "term-dim"]]));
+      return;
+    }
+    if (verb === "hint" || verb === "help me") {
+      gameHint();
       return;
     }
     if (verb === "look" || verb === "l") {
       gameLook();
       return;
     }
-    if (verb === "go" || verb === "walk") {
+    // Bare place names move you, so "catalogue" works as well as "go catalogue".
+    if (!rest && room.exits[verb]) {
+      game.room = room.exits[verb];
+      gameLook();
+      return;
+    }
+    if (verb === "go" || verb === "walk" || verb === "enter") {
       const dest = room.exits[rest];
       if (!dest) {
-        line("no way through there.", "term-err");
+        line("no way through to '" + (rest || "?") + "'.", "term-err");
+        richLine([["from here: ", "term-dim"], [roomExits(room).join(", "), "term-cmd"]]);
         return;
       }
       game.room = dest;
@@ -657,6 +776,11 @@
       const thing = room.things && room.things[rest];
       if (thing) {
         gp(thing);
+        if (game.room === "scanner" && rest === "tray" && !game.seenTray) {
+          game.seenTray = true;
+          blank();
+          richLine([["that is a lead. try the ", "term-dim"], ["catalogue", "term-cmd"], [".", "term-dim"]]);
+        }
         return;
       }
       if (rest === "ledger" && game.opened) {
@@ -675,7 +799,10 @@
         richLine([["— you found it. ", "term-cmd"], ["type quit to sign out.", "term-dim"]]);
         return;
       }
-      line("nothing to read there.", "term-dim");
+      line("nothing here called '" + (rest || "that") + "'.", "term-dim");
+      if (room.things) {
+        richLine([["you can read: ", "term-dim"], [Object.keys(room.things).join(", "), "term-cmd"]]);
+      }
       return;
     }
     if (verb === "search") {
@@ -730,7 +857,15 @@
     }
 
     line("the archive does not understand '" + verbRaw + "'.", "term-err");
-    line("try: look, go, search, read, open, quit", "term-dim");
+    richLine([
+      ["try ", "term-dim"],
+      ["look", "term-cmd"],
+      [", ", "term-dim"],
+      ["help", "term-cmd"],
+      [" for the full list, or ", "term-dim"],
+      ["hint", "term-cmd"],
+      [" if you are stuck.", "term-dim"],
+    ]);
   }
 
   const GARBAGE = "▓▒░█▄▀╳╱╲┼╬§¤×÷¬±∎⌁⍰";

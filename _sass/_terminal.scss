@@ -365,6 +365,33 @@ $term-mono:
   color: $term-accent;
 }
 
+// A tappable choice printed into the output — the only way to answer a
+// prompt when the keyboard is put away.
+.term-choice {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid $term-rule;
+  padding: 0.15rem 0;
+  font: inherit;
+  color: $term-accent;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: #fff;
+    border-bottom-color: $term-muted;
+    outline: none;
+  }
+}
+
+@media (max-width: 576px) {
+  // a thumb-sized target rather than a line of text
+  .term-choice {
+    padding: 0.45rem 0;
+  }
+}
+
 // A command-coloured link: outranks the generic `.terminal a` colour.
 .terminal a.term-cmd {
   color: $term-accent;
