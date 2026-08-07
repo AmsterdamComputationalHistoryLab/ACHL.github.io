@@ -60,7 +60,8 @@ phd_students:
   - align: right
     image:
     name: Loren Verreyen
-    description:
+    url:
+    description: "PhD candidate at the UvA and the University of Antwerp. Distant Listening: fictionality in true crime podcasts."
     image_circular: false
     more_info: >
 
@@ -68,6 +69,22 @@ phd_students:
     image:
     name: Holden Carroll
     description: PhD in the Sound Affairs project.
+    image_circular: false
+    more_info: >
+
+  - align: right
+    image:
+    name: Aijia Zhang
+    url: https://chinacomx.github.io/team/aijia/
+    description: PhD candidate at Heidelberg University, on the computational investigation of lianhuanhua.
+    image_circular: false
+    more_info: >
+
+research_assistants:
+  - align: left
+    image:
+    name: Ibrahim Atilgan
+    description: Research assistant, summer 2026, on the digital analysis of historical maps.
     image_circular: false
     more_info: >
 
@@ -83,6 +100,14 @@ visiting_researchers:
     image:
     name: Phillip Stenman Baun
     description: Visiting from Aarhus University (2023)
+    image_circular: false
+    more_info: >
+
+  - align: left
+    image:
+    name: Fan Xu
+    url: https://d4h.uni.lu/team/phds/fan-xu/
+    description: Visited in 2024, on multimodal deep learning for historical datasets.
     image_circular: false
     more_info: >
 

@@ -12,7 +12,7 @@
 {% assign people_count = 0 %}
 {% assign profiles_page = site.pages | where: 'permalink', '/people/' | first %}
 {% if profiles_page %}
-  {% assign role_groups = 'lab_directors,affiliated_researchers,postdocs,phd_students,visiting_researchers' | split: ',' %}
+  {% assign role_groups = 'lab_directors,affiliated_researchers,postdocs,phd_students,research_assistants,visiting_researchers' | split: ',' %}
   {% for role in role_groups %}
     {% assign members = profiles_page[role] %}
     {% if members %}
