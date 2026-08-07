@@ -293,6 +293,15 @@ $term-mono:
   }
 }
 
+// While the game runs it owns the input; the site's own controls would send
+// their commands straight into the archive parser.
+.terminal.in-game {
+  .term-tapmenu,
+  .terminal-dock {
+    display: none;
+  }
+}
+
 // The prompt is put away until the visitor asks for it.
 .terminal.is-tap {
   .term-inputline,

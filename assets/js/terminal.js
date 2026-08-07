@@ -499,6 +499,10 @@
     },
 
     // Not listed in help — findable by anyone who tries it.
+    dig() {
+      gameStart();
+    },
+
     whoami() {
       line("visitor", "term-strong");
       blank();
@@ -522,6 +526,212 @@
   // Asking the field to define itself does not go well.
 
   const DH_QUESTION = /^\s*(what\s+is\s+)?(dh|digital\s+humanities)\s*\??\s*$/i;
+
+  // ---- dig ------------------------------------------------------------------
+  //
+  // A small text adventure in a digitised archive. The 1943 ledger everyone
+  // calls lost was never lost: the OCR read it as "i943", so no search for the
+  // right year has ever matched it.
+
+  const ROOMS = {
+    desk: {
+      name: "Reading room",
+      text:
+        "Long tables, low lamps, pencils only. A request slip sits half-filled " +
+        "in front of you: the 1943 harbour ledger, marked NOT TRACED since 1998. " +
+        "A door leads to the stacks; a catalogue terminal hums in the corner.",
+      exits: { stacks: "stacks", catalogue: "catalogue", terminal: "catalogue" },
+      things: {
+        slip:
+          "Request no. 4471. Item: harbour ledger, 1943. Status: NOT TRACED. " +
+          "Someone has written 'try again' underneath, twice, in different hands.",
+      },
+    },
+    catalogue: {
+      name: "Catalogue terminal",
+      text:
+        "A search box over four million scanned index cards. The cards were " +
+        "typed, then photographed, then read by a machine that did its best. " +
+        "You can search <term>.",
+      exits: { desk: "desk", back: "desk", stacks: "stacks" },
+      things: {
+        screen:
+          "A note taped to the bezel: 'IF NOT FOUND, IT MAY STILL BE HERE. " +
+          "CHECK THE READING, NOT THE RECORD.'",
+      },
+    },
+    stacks: {
+      name: "The stacks",
+      text:
+        "Rolling shelves, shut tight. Box labels run in a long numbered line. " +
+        "Without a box number you could be here for a year.",
+      exits: { desk: "desk", catalogue: "catalogue", back: "desk" },
+      things: {
+        shelves: "Boxes 1 to 3,900, give or take. None of them says 1943.",
+      },
+    },
+  };
+
+  const game = { on: false, room: "desk", found: false, opened: false };
+
+  function gp(text) {
+    wrap(text, COLS()).forEach((l) => line(l));
+  }
+
+  function gameLook() {
+    const r = ROOMS[game.room];
+    line(r.name, "term-strong");
+    gp(r.text);
+    blank();
+    richLine([
+      ["exits: ", "term-faint"],
+      [Object.keys(r.exits).filter((e) => e !== "back" && e !== "terminal").join(", "), "term-cmd"],
+    ]);
+  }
+
+  function gameStart() {
+    game.on = true;
+    game.room = "desk";
+    game.found = false;
+    game.opened = false;
+    // The game owns the input, so the site's own controls step aside: on a
+    // phone the prompt is put away, and the tap menu would otherwise send
+    // site commands into the archive parser.
+    root.classList.add("in-game");
+    if (tapFirst) {
+      root.classList.add("show-input");
+      const t = document.querySelector(".term-tap-toggle");
+      if (t) t.remove();
+    }
+    line("dig — an archive in four million pieces", "term-strong");
+    blank();
+    gp(
+      "You have a reader's ticket, a pencil, and a record that three " +
+        "archivists have failed to find. Commands: look, go <place>, " +
+        "search <term>, read <thing>, open <thing>, quit.",
+    );
+    blank();
+    gameLook();
+  }
+
+  function gameEnd(quiet) {
+    game.on = false;
+    root.classList.remove("in-game");
+    if (tapFirst) root.classList.remove("show-input");
+    if (!quiet) {
+      blank();
+      richLine([["back at ", "term-dim"], ["achl.nl", "term-cmd"], [".", "term-dim"]]);
+    }
+  }
+
+  function gameHandle(input) {
+    const [verbRaw, ...restArr] = input.trim().split(/\s+/);
+    const verb = verbRaw.toLowerCase();
+    const rest = restArr.join(" ").toLowerCase();
+    const room = ROOMS[game.room];
+
+    if (verb === "quit" || verb === "exit") {
+      gp("You sign out. The slip stays on the desk.");
+      gameEnd();
+      return;
+    }
+    if (verb === "help" || verb === "?") {
+      gp("look, go <place>, search <term>, read <thing>, open <thing>, quit");
+      return;
+    }
+    if (verb === "look" || verb === "l") {
+      gameLook();
+      return;
+    }
+    if (verb === "go" || verb === "walk") {
+      const dest = room.exits[rest];
+      if (!dest) {
+        line("no way through there.", "term-err");
+        return;
+      }
+      game.room = dest;
+      gameLook();
+      return;
+    }
+    if (verb === "read" || verb === "examine" || verb === "x") {
+      const thing = room.things && room.things[rest];
+      if (thing) {
+        gp(thing);
+        return;
+      }
+      if (rest === "ledger" && game.opened) {
+        blank();
+        gp(
+          "Harbour traffic, 1943. Every page in a careful hand. It was never " +
+            "lost — it was mis-read, once, by a machine, and after that no one " +
+            "searching for the right year could ever find it.",
+        );
+        blank();
+        gp(
+          "You add a note to the catalogue: see also i943. It takes nine " +
+            "seconds. The record has been missing for twenty-seven years.",
+        );
+        blank();
+        richLine([["— you found it. ", "term-cmd"], ["type quit to sign out.", "term-dim"]]);
+        return;
+      }
+      line("nothing to read there.", "term-dim");
+      return;
+    }
+    if (verb === "search") {
+      if (game.room !== "catalogue") {
+        gp("You would need the catalogue terminal for that.");
+        return;
+      }
+      if (!rest) {
+        line("search what?", "term-dim");
+        return;
+      }
+      if (/^1943$/.test(rest)) {
+        line("0 results.", "term-err");
+        blank();
+        gp(
+          "Nothing for 1943. The screen offers, unhelpfully, 'did you mean: " +
+            "1948, 1953, i943?'",
+        );
+        return;
+      }
+      if (/^i943$/i.test(rest) || rest === "did you mean i943") {
+        game.found = true;
+        line("1 result.", "term-strong");
+        blank();
+        gp("Harbour ledger, i943. Box 47. Shelf D. Not traced — but shelved.");
+        blank();
+        gp("The typist's 1 and the machine's i were never the same character.");
+        return;
+      }
+      line("0 results.", "term-dim");
+      gp("Four million cards and none of them want to help.");
+      return;
+    }
+    if (verb === "open" || verb === "take") {
+      if (rest.indexOf("47") !== -1 || rest === "box") {
+        if (game.room !== "stacks") {
+          gp("The boxes are in the stacks.");
+          return;
+        }
+        if (!game.found) {
+          gp("Which box? There are three thousand nine hundred of them.");
+          return;
+        }
+        game.opened = true;
+        gp("Shelf D. Box 47. Inside, wrapped in tissue, a ledger.");
+        blank();
+        richLine([["try: ", "term-dim"], ["read ledger", "term-cmd"]]);
+        return;
+      }
+      line("that does not open.", "term-dim");
+      return;
+    }
+
+    line("the archive does not understand '" + verbRaw + "'.", "term-err");
+    line("try: look, go, search, read, open, quit", "term-dim");
+  }
 
   const GARBAGE = "▓▒░█▄▀╳╱╲┼╬§¤×÷¬±∎⌁⍰";
   function noise(n) {
@@ -567,6 +777,15 @@
     if (!trimmed) return;
 
     echo(trimmed);
+
+    // While `dig` is running it owns the input, so the site's own commands do
+    // not fire mid-game.
+    if (game.on) {
+      gameHandle(trimmed);
+      blank();
+      scrollDown();
+      return;
+    }
 
     if (DH_QUESTION.test(trimmed)) {
       crash();
