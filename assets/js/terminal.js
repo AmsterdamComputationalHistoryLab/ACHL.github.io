@@ -309,11 +309,22 @@
       // Byline directly under the title. Lab members are picked out by matching
       // the people list, so it follows the lab rather than needing maintenance.
       if (item.authors && item.authors.length) {
+        // The people list carries titles ("Dr. Vincent Kuitenbrouwer") that a
+        // paper's byline does not, so compare on the bare name.
+        const bare = (s) =>
+          s
+            .toLowerCase()
+            .replace(/\b(prof|dr|drs|mr|ir|mrs|ms)\b\.?/g, "")
+            .replace(/[^a-zÀ-ɏ]+/g, " ")
+            .trim();
         const labNames = new Set(
-          (data.people || []).flatMap((g) => g.members.map((m) => m.name).filter(Boolean)),
+          (data.people || [])
+            .flatMap((g) => g.members.map((m) => m.name))
+            .filter(Boolean)
+            .map(bare),
         );
         const byline = (a) => [
-          [a.name, labNames.has(a.name) ? "term-cmd" : "term-strong"],
+          [a.name, labNames.has(bare(a.name)) ? "term-cmd" : "term-strong"],
           a.affiliation ? [" (" + a.affiliation + ")", "term-faint"] : null,
         ].filter(Boolean);
 

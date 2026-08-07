@@ -32,11 +32,19 @@
           {%- assign author_is_self = true -%}
         {%- endif -%}
       {%- endif -%}
+      {%- comment -%}
+        bibtex-ruby splits a surname particle into `von` ("van Erp" -> von:
+        "van", last: "Erp"). Dropping it renames people, so keep it.
+      {%- endcomment -%}
+      {%- capture author_full -%}
+        {{ author.first }}{% if author.von != blank %} {{ author.von }}{% endif %} {{ author_last_name }}{% if author.jr != blank %} {{ author.jr }}{% endif %}
+      {%- endcapture -%}
+      {%- assign author_full = author_full | strip -%}
       {%- if forloop.first == false %}, {% endif -%}
       {%- if author_is_self -%}
-        <span class="term-pub-self">{{ author.first }} {{ author_last_name }}</span>
+        <span class="term-pub-self">{{ author_full }}</span>
       {%- else -%}
-        {{ author.first }} {{ author_last_name }}
+        {{ author_full }}
       {%- endif -%}
     {% endfor %}
     {%- if is_edited %} <span class="term-pub-role">(eds.)</span>{% endif -%}
