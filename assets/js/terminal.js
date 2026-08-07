@@ -61,12 +61,20 @@
     line("");
   }
 
-  // parts: [text, className] pairs, so a single line can mix emphasis
+  // parts: [text, className, href?] — a line can mix emphasis, and any part
+  // can be a link
   function richLine(parts) {
     const el = document.createElement("div");
     el.className = "term-line";
-    parts.forEach(([text, cls]) => {
-      const s = document.createElement("span");
+    parts.forEach(([text, cls, href]) => {
+      const s = document.createElement(href ? "a" : "span");
+      if (href) {
+        s.href = href;
+        if (/^https?:/i.test(href)) {
+          s.rel = "external noopener";
+          s.target = "_blank";
+        }
+      }
       if (cls) s.className = cls;
       s.textContent = text;
       el.appendChild(s);
@@ -322,14 +330,45 @@
         line("No one listed yet.", "term-dim");
         return;
       }
+      const cols = COLS();
+      const named = data.people.map((g) => g.members.filter((m) => m.name));
+      const widest = Math.max(...named.flat().map((m) => m.name.length));
+      const nameCol = widest + 4;
+
+      // Two columns only where the description still has room to breathe;
+      // otherwise the description sits under the name.
+      const inline = cols - nameCol - 2 >= 24;
+
       data.people.forEach((group, gi) => {
         if (gi) blank();
         line(group.role, "term-dim");
+
         group.members.forEach((m) => {
           if (!m.name) return;
-          richLine([["  ", null], [m.name, "term-strong"]]);
-          if (m.description) {
-            wrap(m.description, COLS() - 4).forEach((l) => line("    " + l));
+          // Orange means "you can act on this", so only linked names get it.
+          const nameClass = m.url ? "term-cmd" : "term-strong";
+
+          if (!m.description) {
+            richLine([["  ", null], [m.name, nameClass, m.url || null]]);
+            return;
+          }
+
+          if (inline) {
+            const descLines = wrap(m.description, cols - nameCol - 2);
+            richLine([
+              ["  ", null],
+              [m.name, nameClass, m.url || null],
+              [" ".repeat(nameCol - 2 - m.name.length), null],
+              [descLines[0], "term-dim"],
+            ]);
+            descLines.slice(1).forEach((l) =>
+              richLine([[" ".repeat(nameCol), null], [l, "term-dim"]]),
+            );
+          } else {
+            richLine([["  ", null], [m.name, nameClass, m.url || null]]);
+            wrap(m.description, cols - 6).forEach((l) =>
+              richLine([["      ", null], [l, "term-dim"]]),
+            );
           }
         });
       });

@@ -161,7 +161,8 @@
               {% for m in members %}
                 {
                   "name": {{ m.name | default: '' | jsonify }},
-                  "description": {{ m.description | default: '' | jsonify }}
+                  "description": {{ m.description | default: '' | jsonify }},
+                  "url": {{ m.url | default: '' | jsonify }}
                 }{% unless forloop.last %},{% endunless %}
               {% endfor %}
             ]

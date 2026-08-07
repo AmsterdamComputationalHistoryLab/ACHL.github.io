@@ -203,6 +203,16 @@ $term-mono:
   color: $term-accent;
 }
 
+// A command-coloured link: outranks the generic `.terminal a` colour.
+.terminal a.term-cmd {
+  color: $term-accent;
+
+  &:hover,
+  &:focus-visible {
+    color: #fff;
+  }
+}
+
 .term-err {
   color: $term-err;
 }
