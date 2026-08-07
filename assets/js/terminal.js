@@ -306,44 +306,32 @@
       wrap(item.title, COLS()).forEach((l) => line(l, "term-strong"));
       line(item.date, "term-dim");
 
-      // Byline directly under the title. Lab members are picked out by matching
-      // the people list, so it follows the lab rather than needing maintenance.
+      // Byline directly under the title. Names flow across the line and wrap
+      // onto the next, rather than each taking a line of its own.
       if (item.authors && item.authors.length) {
-        // The people list carries titles ("Dr. Vincent Kuitenbrouwer") that a
-        // paper's byline does not, so compare on the bare name.
-        const bare = (s) =>
-          s
-            .toLowerCase()
-            .replace(/\b(prof|dr|drs|mr|ir|mrs|ms)\b\.?/g, "")
-            .replace(/[^a-zÀ-ɏ]+/g, " ")
-            .trim();
-        const labNames = new Set(
-          (data.people || [])
-            .flatMap((g) => g.members.map((m) => m.name))
-            .filter(Boolean)
-            .map(bare),
-        );
-        const byline = (a) => [
-          [a.name, labNames.has(bare(a.name)) ? "term-cmd" : "term-strong"],
-          a.affiliation ? [" (" + a.affiliation + ")", "term-faint"] : null,
-        ].filter(Boolean);
+        const cols = COLS();
+        const SEP = " · ";
+        let parts = [];
+        let width = 0;
 
-        // A byline with affiliations runs long; on a narrow screen give each
-        // author their own line rather than letting the browser re-wrap it.
-        const oneLine = item.authors
-          .map((a) => a.name + (a.affiliation ? " (" + a.affiliation + ")" : ""))
-          .join(" · ");
+        const flush = () => {
+          if (parts.length) richLine(parts);
+          parts = [];
+          width = 0;
+        };
 
-        if (oneLine.length <= COLS()) {
-          const parts = [];
-          item.authors.forEach((a, i) => {
-            if (i) parts.push([" · ", "term-faint"]);
-            byline(a).forEach((p) => parts.push(p));
-          });
-          richLine(parts);
-        } else {
-          item.authors.forEach((a) => richLine(byline(a)));
-        }
+        item.authors.forEach((a, i) => {
+          const label = a.name + (a.affiliation ? " (" + a.affiliation + ")" : "");
+          const needed = (i ? SEP.length : 0) + label.length;
+          if (width && width + needed > cols) flush();
+          if (parts.length) {
+            parts.push([SEP, "term-faint"]);
+            width += SEP.length;
+          }
+          parts.push([label, "term-cmd"]);
+          width += label.length;
+        });
+        flush();
       }
 
       blank();
