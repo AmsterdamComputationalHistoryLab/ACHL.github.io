@@ -199,8 +199,8 @@
       blank();
       const rows = [
         ["about", "what the lab does", null],
-        ["updates", "list recent posts", data.counts.updates],
-        ["open <n>", "read update number n", null],
+        ["updates [n]", "list every post, or just the last n", data.counts.updates],
+        ["open <n>", "read post number n", null],
         ["publications", "peer-reviewed work", null],
         ["people", "researchers and visitors", data.counts.people],
         ["clear", "clear the screen", null],
@@ -237,13 +237,26 @@
       });
     },
 
-    updates() {
+    updates(arg) {
       if (!data.news.length) {
         line("No updates yet.", "term-dim");
         return;
       }
+
+      // `updates` lists everything; `updates 10` lists the ten most recent.
+      // Numbering still matches `open <n>`, since the newest post is always 1.
+      let list = data.news;
+      if (arg && arg.trim()) {
+        const want = parseInt(arg, 10);
+        if (!want || want < 1) {
+          line("usage: updates [n]   (n = how many of the most recent)", "term-err");
+          return;
+        }
+        list = data.news.slice(0, want);
+      }
+
       const cols = COLS();
-      data.news.forEach((n, i) => {
+      list.forEach((n, i) => {
         const tag = "  [" + (i + 1) + "]  ";
 
         // On a narrow screen the date and title will not share a line, so the
@@ -264,7 +277,14 @@
         );
       });
       blank();
-      line("open <n> to read one.", "term-dim");
+      if (list.length < data.news.length) {
+        richLine([
+          ["showing " + list.length + " of " + data.news.length + " — ", "term-dim"],
+          ["updates", "term-cmd"],
+          [" for all", "term-dim"],
+        ]);
+      }
+      richLine([["open <n>", "term-cmd"], [" to read one.", "term-dim"]]);
     },
 
     open(arg) {
@@ -438,6 +458,23 @@
         scrollDown();
       }
     }
+  });
+
+  // The always-visible recent list. These are real links, so a modified click
+  // (new tab) and no-JS both still reach the post's own page; a plain click
+  // opens it in the terminal instead.
+  document.querySelectorAll(".term-recent-item").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      const n = link.dataset.index;
+      if (!n) return;
+      e.preventDefault();
+      const cmd = "open " + n;
+      history.push(cmd);
+      histPos = -1;
+      run(cmd);
+      input.focus();
+    });
   });
 
   // Docked command bar. A command taking an argument is placed in the prompt

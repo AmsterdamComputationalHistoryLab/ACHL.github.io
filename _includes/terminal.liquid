@@ -38,6 +38,27 @@
         ask — and how they can answer them.
       </p>
 
+      {% comment %}
+        The five most recent updates, always on show. Real links, so they work
+        without the script and are followable by crawlers; the script
+        intercepts the click and opens the post in the terminal instead.
+      {% endcomment %}
+      {% if news_items.size > 0 %}
+        <div class="term-recent">
+          <p class="term-label">Recent updates</p>
+          <ul class="term-recent-list">
+            {% for item in news_items limit: 5 %}
+              <li>
+                <a class="term-recent-item" href="{{ item.url | relative_url }}" data-index="{{ forloop.index }}">
+                  <span class="term-recent-date">{{ item.date | date: '%Y-%m-%d' }}</span>
+                  <span class="term-recent-title">{{ item.title }}</span>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
       <!-- command output is printed here -->
       <div id="terminal-out" class="term-out" aria-live="polite"></div>
 
@@ -67,15 +88,21 @@
       <div class="terminal-fallback" id="terminal-fallback">
         <div id="terminal-about">{{ content }}</div>
 
-        <h2>Updates</h2>
-        <ul>
-          {% for item in news_items %}
-            <li>
-              <a href="{{ item.url | relative_url }}">{{ item.title }}</a>
-              <time datetime="{{ item.date | date_to_xmlschema }}">{{ item.date | date: '%b %d, %Y' }}</time>
-            </li>
-          {% endfor %}
-        </ul>
+        {% comment %}
+          The recent-updates list above is always rendered, so it is not
+          repeated here; only the older posts need a link for no-JS visitors.
+        {% endcomment %}
+        {% if news_items.size > 5 %}
+          <h2>Earlier updates</h2>
+          <ul>
+            {% for item in news_items offset: 5 %}
+              <li>
+                <a href="{{ item.url | relative_url }}">{{ item.title }}</a>
+                <time datetime="{{ item.date | date_to_xmlschema }}">{{ item.date | date: '%b %d, %Y' }}</time>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
 
         <ul>
           <li><a href="{{ '/publications/' | relative_url }}">Publications</a></li>

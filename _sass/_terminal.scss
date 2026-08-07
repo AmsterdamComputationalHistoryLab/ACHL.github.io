@@ -108,6 +108,68 @@ $term-mono:
   margin: 0 0 1.5rem;
 }
 
+// ---- recent updates ---------------------------------------------------------
+// Always on show, directly under the tagline.
+
+.term-recent {
+  margin: 0 0 1.6rem;
+}
+
+.term-label {
+  color: $term-faint;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  margin: 0 0 0.5rem;
+}
+
+.term-recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    padding: 0.12rem 0;
+  }
+}
+
+// `.terminal a` sets a link underline; these rows are full-width flex, so that
+// border would run the whole way across. Outrank it rather than inherit it.
+.terminal .term-recent-item {
+  display: flex;
+  gap: 0.9rem;
+  align-items: baseline;
+  border-bottom: 0;
+  color: $term-muted;
+
+  &:hover,
+  &:focus-visible {
+    color: $term-bright;
+
+    .term-recent-title {
+      color: #fff;
+      text-decoration: underline;
+    }
+  }
+}
+
+.term-recent-date {
+  color: $term-faint;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.76rem;
+}
+
+.term-recent-title {
+  color: $term-bright;
+}
+
+@media (max-width: 576px) {
+  .term-recent-item {
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+}
+
 // ---- output -----------------------------------------------------------------
 
 .term-out {
