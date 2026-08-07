@@ -381,22 +381,44 @@
       // otherwise the description sits under the name.
       const inline = cols - nameCol - 2 >= 24;
 
+      // "2023" for a single year, "2019–2025" for a span, "since 2024" if only
+      // a start is known. Someone with an `until` has moved on, so nobody has
+      // to be re-filed into a "former members" group by hand.
+      const span = (m) => {
+        const f = String(m.from || "").trim();
+        const u = String(m.until || "").trim();
+        if (f && u) return f === u ? f : f + "–" + u;
+        if (u) return "until " + u;
+        if (f) return "since " + f;
+        return "";
+      };
+
       data.people.forEach((group, gi) => {
         if (gi) blank();
         line(group.role, "term-dim");
 
-        group.members.forEach((m) => {
+        // current members first, past members after, each keeping their order
+        const ordered = [
+          ...group.members.filter((m) => !m.until),
+          ...group.members.filter((m) => m.until),
+        ];
+
+        ordered.forEach((m) => {
           if (!m.name) return;
           // Orange means "you can act on this", so only linked names get it.
           const nameClass = m.url ? "term-cmd" : "term-strong";
+          const years = span(m);
+          const tail = m.description
+            ? m.description + (years ? " (" + years + ")" : "")
+            : years;
 
-          if (!m.description) {
+          if (!tail) {
             richLine([["  ", null], [m.name, nameClass, m.url || null]]);
             return;
           }
 
           if (inline) {
-            const descLines = wrap(m.description, cols - nameCol - 2);
+            const descLines = wrap(tail, cols - nameCol - 2);
             richLine([
               ["  ", null],
               [m.name, nameClass, m.url || null],
@@ -408,7 +430,7 @@
             );
           } else {
             richLine([["  ", null], [m.name, nameClass, m.url || null]]);
-            wrap(m.description, cols - 6).forEach((l) =>
+            wrap(tail, cols - 6).forEach((l) =>
               richLine([["      ", null], [l, "term-dim"]]),
             );
           }

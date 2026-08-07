@@ -25,7 +25,7 @@ layout: page
                   {{ profile_content | markdownify }}
                 {% else %}
                   <h5 class="card-title">{{ profile.name }}</h5>
-                  <p class="card-text">{{ profile.description }}</p>
+                  <p class="card-text">{{ profile.description }}{% if profile.from or profile.until %}<br><span class="text-muted">{% if profile.from and profile.until %}{% if profile.from == profile.until %}{{ profile.from }}{% else %}{{ profile.from }}&ndash;{{ profile.until }}{% endif %}{% elsif profile.until %}until {{ profile.until }}{% else %}since {{ profile.from }}{% endif %}</span>{% endif %}</p>
                 {% endif %}
               </div>
             </div>
@@ -54,7 +54,7 @@ layout: page
                   {{ profile_content | markdownify }}
                 {% else %}
                   <h6 class="card-title">{{ profile.name }}</h6>
-                  <p class="card-text small">{{ profile.description }}</p>
+                  <p class="card-text small">{{ profile.description }}{% if profile.from or profile.until %}<br><span class="text-muted">{% if profile.from and profile.until %}{% if profile.from == profile.until %}{{ profile.from }}{% else %}{{ profile.from }}&ndash;{{ profile.until }}{% endif %}{% elsif profile.until %}until {{ profile.until }}{% else %}since {{ profile.from }}{% endif %}</span>{% endif %}</p>
                 {% endif %}
               </div>
             </div>
@@ -83,7 +83,7 @@ layout: page
                   {{ profile_content | markdownify }}
                 {% else %}
                   <h6 class="card-title">{{ profile.name }}</h6>
-                  <p class="card-text small">{{ profile.description }}</p>
+                  <p class="card-text small">{{ profile.description }}{% if profile.from or profile.until %}<br><span class="text-muted">{% if profile.from and profile.until %}{% if profile.from == profile.until %}{{ profile.from }}{% else %}{{ profile.from }}&ndash;{{ profile.until }}{% endif %}{% elsif profile.until %}until {{ profile.until }}{% else %}since {{ profile.from }}{% endif %}</span>{% endif %}</p>
                 {% endif %}
               </div>
             </div>
@@ -112,7 +112,7 @@ layout: page
                   {{ profile_content | markdownify }}
                 {% else %}
                   <h6 class="card-title">{{ profile.name }}</h6>
-                  <p class="card-text small">{{ profile.description }}</p>
+                  <p class="card-text small">{{ profile.description }}{% if profile.from or profile.until %}<br><span class="text-muted">{% if profile.from and profile.until %}{% if profile.from == profile.until %}{{ profile.from }}{% else %}{{ profile.from }}&ndash;{{ profile.until }}{% endif %}{% elsif profile.until %}until {{ profile.until }}{% else %}since {{ profile.from }}{% endif %}</span>{% endif %}</p>
                 {% endif %}
               </div>
             </div>
@@ -137,7 +137,7 @@ layout: page
                   </div>
                 {% endif %}
                 <h6 class="card-title">{{ profile.name }}</h6>
-                <p class="card-text small">{{ profile.description }}</p>
+                <p class="card-text small">{{ profile.description }}{% if profile.from or profile.until %}<br><span class="text-muted">{% if profile.from and profile.until %}{% if profile.from == profile.until %}{{ profile.from }}{% else %}{{ profile.from }}&ndash;{{ profile.until }}{% endif %}{% elsif profile.until %}until {{ profile.until }}{% else %}since {{ profile.from }}{% endif %}</span>{% endif %}</p>
               </div>
             </div>
           </div>
@@ -165,7 +165,7 @@ layout: page
                   {{ profile_content | markdownify }}
                 {% else %}
                   <h6 class="card-title">{{ profile.name }}</h6>
-                  <p class="card-text small">{{ profile.description }}</p>
+                  <p class="card-text small">{{ profile.description }}{% if profile.from or profile.until %}<br><span class="text-muted">{% if profile.from and profile.until %}{% if profile.from == profile.until %}{{ profile.from }}{% else %}{{ profile.from }}&ndash;{{ profile.until }}{% endif %}{% elsif profile.until %}until {{ profile.until }}{% else %}since {{ profile.from }}{% endif %}</span>{% endif %}</p>
                 {% endif %}
               </div>
             </div>

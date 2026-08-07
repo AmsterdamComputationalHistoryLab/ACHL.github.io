@@ -170,7 +170,9 @@
                 {
                   "name": {{ m.name | default: '' | jsonify }},
                   "description": {{ m.description | default: '' | jsonify }},
-                  "url": {{ m.url | default: '' | jsonify }}
+                  "url": {{ m.url | default: '' | jsonify }},
+                  "from": {{ m.from | default: '' | jsonify }},
+                  "until": {{ m.until | default: '' | jsonify }}
                 }{% unless forloop.last %},{% endunless %}
               {% endfor %}
             ]

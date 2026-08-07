@@ -55,7 +55,8 @@ phd_students:
     image:
     name: Ruben Ros
     url: https://rubenros.nl/
-    description: Researched technocratic reasoning in parliamentary debates; submitted his PhD in 2025.
+    until: 2025
+    description: Technocratic reasoning in parliamentary debates.
     image_circular: false
     more_info: >
 
@@ -86,7 +87,9 @@ research_assistants:
   - align: left
     image:
     name: Ibrahim Atilgan
-    description: Research assistant, summer 2026, on the digital analysis of historical maps.
+    from: 2026
+    until: 2026
+    description: Digital analysis of historical maps.
     image_circular: false
     more_info: >
 
@@ -94,14 +97,18 @@ visiting_researchers:
   - align: left
     image:
     name: Jan Kostkan
-    description: Visiting from Aarhus University (2023)
+    from: 2023
+    until: 2023
+    description: Visiting from Aarhus University.
     image_circular: false
     more_info: >
 
   - align: right
     image:
     name: Phillip Stenman Baun
-    description: Visiting from Aarhus University (2023)
+    from: 2023
+    until: 2023
+    description: Visiting from Aarhus University.
     image_circular: false
     more_info: >
 
@@ -109,7 +116,9 @@ visiting_researchers:
     image:
     name: Fan Xu
     url: https://d4h.uni.lu/team/phds/fan-xu/
-    description: Visited in 2024, on multimodal deep learning for historical datasets.
+    from: 2024
+    until: 2024
+    description: Multimodal deep learning for historical datasets.
     image_circular: false
     more_info: >
 
