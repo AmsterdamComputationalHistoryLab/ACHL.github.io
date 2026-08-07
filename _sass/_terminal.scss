@@ -30,8 +30,11 @@ $term-mono:
   --global-theme-color: #{$term-accent};
   --global-hover-color: #{$term-accent};
   --global-divider-color: #{$term-rule};
-  // real viewport height on mobile, where 100vh sits under the browser chrome.
+  // dvh is the real viewport height on mobile, where 100vh sits under the
+  // browser chrome. vh first: a browser without dvh drops that declaration
+  // and would otherwise fall back to auto height, losing the layout entirely.
   // The terminal owns the scrolling, so the document itself must not scroll.
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
 }
@@ -40,6 +43,7 @@ $term-mono:
 .terminal {
   display: flex;
   flex-direction: column;
+  height: 100vh;
   height: 100dvh;
   background: $term-bg;
   font-family: $term-mono;
