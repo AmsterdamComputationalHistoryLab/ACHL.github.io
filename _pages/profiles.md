@@ -11,6 +11,7 @@ lab_directors:
     image: melvin.jpg
     content: melvin_wevers.md
     name: Melvin Wevers
+    url: https://www.melvinwevers.nl
     description: Assistant Professor in Digital History, applying computational methods to model historical processes.
     image_circular: false
     more_info: >
