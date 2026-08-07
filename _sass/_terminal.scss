@@ -19,6 +19,17 @@ $term-mono:
 .terminal-body {
   margin: 0;
   background: $term-bg;
+
+  // The theme's base rules colour p/div/span/strong with these variables, and
+  // this page never carries a data-theme attribute — so without overriding
+  // them, any HTML rendered by Jekyll (post bodies, the bibliography) inherits
+  // the light theme's near-black text on our dark ground.
+  --global-text-color: #{$term-muted};
+  --global-text-color-light: #{$term-faint};
+  --global-bg-color: #{$term-bg};
+  --global-theme-color: #{$term-accent};
+  --global-hover-color: #{$term-accent};
+  --global-divider-color: #{$term-rule};
   // real viewport height on mobile, where 100vh sits under the browser chrome.
   // The terminal owns the scrolling, so the document itself must not scroll.
   height: 100dvh;
@@ -383,7 +394,8 @@ $term-mono:
   appearance: none;
   background: none;
   border: 0;
-  padding: 0;
+  // vertical padding buys a usable touch target without a visible button
+  padding: 0.3rem 0;
   font: inherit;
   font-size: 0.76rem;
   color: $term-accent;
@@ -532,6 +544,15 @@ $term-mono:
 @media (max-width: 576px) {
   .terminal {
     font-size: 0.78rem;
+  }
+
+  // Comfortable thumb targets; these are the only controls on a phone.
+  .term-bar-cmd {
+    padding: 0.55rem 0;
+  }
+
+  .term-recent-item {
+    padding: 0.3rem 0;
   }
 
   .terminal-scroll {

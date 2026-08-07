@@ -231,7 +231,8 @@
           richLine(parts);
         } else {
           richLine([["  ", null], [name, "term-cmd"]]);
-          richLine([["      ", null], [desc, "term-dim"], [tail, "term-faint"]]);
+          const lines = wrap(desc + tail, COLS() - 6);
+          lines.forEach((l) => richLine([["      ", null], [l, "term-dim"]]));
         }
       });
       blank();
@@ -302,8 +303,38 @@
         return;
       }
       const item = data.news[n - 1];
-      line(item.title, "term-strong");
+      wrap(item.title, COLS()).forEach((l) => line(l, "term-strong"));
       line(item.date, "term-dim");
+
+      // Byline directly under the title. Lab members are picked out by matching
+      // the people list, so it follows the lab rather than needing maintenance.
+      if (item.authors && item.authors.length) {
+        const labNames = new Set(
+          (data.people || []).flatMap((g) => g.members.map((m) => m.name).filter(Boolean)),
+        );
+        const byline = (a) => [
+          [a.name, labNames.has(a.name) ? "term-cmd" : "term-strong"],
+          a.affiliation ? [" (" + a.affiliation + ")", "term-faint"] : null,
+        ].filter(Boolean);
+
+        // A byline with affiliations runs long; on a narrow screen give each
+        // author their own line rather than letting the browser re-wrap it.
+        const oneLine = item.authors
+          .map((a) => a.name + (a.affiliation ? " (" + a.affiliation + ")" : ""))
+          .join(" · ");
+
+        if (oneLine.length <= COLS()) {
+          const parts = [];
+          item.authors.forEach((a, i) => {
+            if (i) parts.push([" · ", "term-faint"]);
+            byline(a).forEach((p) => parts.push(p));
+          });
+          richLine(parts);
+        } else {
+          item.authors.forEach((a) => richLine(byline(a)));
+        }
+      }
+
       blank();
 
       // The post is rendered by Jekyll, images and all, so it is shown whole
