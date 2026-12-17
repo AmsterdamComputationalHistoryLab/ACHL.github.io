@@ -1,7 +1,7 @@
 ---
 layout: post
 title: Melvin Wevers Visits the D3 Center in Osaka
-date: 2026-12-17 10:00:00+0100
+date: 2026-12-16 10:00:00+0100
 inline: false
 tags: [visit, talk, computer-vision]
 related_posts: false
