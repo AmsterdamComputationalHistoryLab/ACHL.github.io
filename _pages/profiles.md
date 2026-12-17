@@ -106,6 +106,12 @@ student_assistants:
     image_circular: false
     more_info: >
 
+  - align: left
+    image:
+    name: Annabel Simons
+    image_circular: false
+    more_info: >
+
 visiting_researchers:
   - align: left
     image:
