@@ -93,6 +93,19 @@ research_assistants:
     image_circular: false
     more_info: >
 
+student_assistants:
+  - align: left
+    image:
+    name: Jelmer Datema
+    image_circular: false
+    more_info: >
+
+  - align: right
+    image:
+    name: Yaron Vreeken
+    image_circular: false
+    more_info: >
+
 visiting_researchers:
   - align: left
     image:
