@@ -1,7 +1,7 @@
 ---
 layout: post
 title: Two Papers on Visual Archives at CHR 2027
-date: 2026-12-18 12:00:00+0100
+date: 2026-12-17 09:00:00+0100
 inline: false
 related_posts: false
 ---
